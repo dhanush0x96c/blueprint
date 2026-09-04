@@ -123,7 +123,7 @@ Wires together configuration and template sources. It initializes the `ChainReso
 
 Handles the discovery and location of templates across different filesystems.
 
-- **Source:** Abstraction of a template repository (name, type, filesystem).
+- **Source:** Abstraction of a template repository (type, filesystem).
 - **SourceResolver:** Finds templates in a specific filesystem by walking directories for `template.yaml`.
 - **ChainResolver:** Chains multiple resolvers together, trying multiple sources in order.
 

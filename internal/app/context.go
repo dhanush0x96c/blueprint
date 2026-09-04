@@ -30,12 +30,10 @@ func NewContext(cfg *config.Config, opts Options) *Context {
 
 	sources := []resolver.Source{
 		{
-			Name:       "USER",
 			Type:       resolver.SourceTypeUser,
 			Filesystem: localFS,
 		},
 		{
-			Name:       "BUILTIN",
 			Type:       resolver.SourceTypeBuiltin,
 			Filesystem: builtinFS,
 		},

@@ -96,7 +96,7 @@ func discoverTemplates(
 		}
 
 		groups = append(groups, ui.TemplateListGroup{
-			Source:  src.Name,
+			Source:  src.Type,
 			Entries: entries,
 		})
 	}

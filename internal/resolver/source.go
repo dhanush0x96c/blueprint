@@ -13,7 +13,6 @@ const (
 
 // Source represents a template source.
 type Source struct {
-	Name       string
 	Type       SourceType
 	Filesystem fs.FS
 }

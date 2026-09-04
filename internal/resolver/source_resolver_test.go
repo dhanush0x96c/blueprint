@@ -15,7 +15,6 @@ import (
 func TestSourceResolver_Exists(t *testing.T) {
 	base := t.TempDir()
 	r := resolver.NewSourceResolver(resolver.Source{
-		Name:       "test",
 		Type:       resolver.SourceTypeUser,
 		Filesystem: os.DirFS(base),
 	})
@@ -43,7 +42,6 @@ func TestSourceResolver_Exists(t *testing.T) {
 func TestSourceResolver_Discover(t *testing.T) {
 	base := t.TempDir()
 	r := resolver.NewSourceResolver(resolver.Source{
-		Name:       "test",
 		Type:       resolver.SourceTypeUser,
 		Filesystem: os.DirFS(base),
 	})

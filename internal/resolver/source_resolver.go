@@ -88,7 +88,7 @@ func (r *SourceResolver) Discover(opts DiscoverOptions) (map[string]*template.Me
 		return nil
 	})
 	if err != nil {
-		return nil, fmt.Errorf("failed to discover templates from source %s: %w", r.source.Name, err)
+		return nil, fmt.Errorf("failed to discover templates from source %s: %w", string(r.source.Type), err)
 	}
 
 	return templates, nil

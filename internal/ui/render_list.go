@@ -3,7 +3,9 @@ package ui
 import (
 	"io"
 	"os"
+	"strings"
 
+	"github.com/dhanush0x96c/blueprint/internal/resolver"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/fatih/color"
 )
@@ -17,7 +19,7 @@ type TemplateListEntry struct {
 
 // TemplateListGroup represents a group of templates from a single source.
 type TemplateListGroup struct {
-	Source  string // "BUILTIN" or "USER"
+	Source  resolver.SourceType
 	Entries []TemplateListEntry
 }
 
@@ -72,7 +74,7 @@ func renderTable(w io.Writer, groups []TemplateListGroup, showType bool) {
 		}
 		first = false
 
-		_, _ = sourceColor.Fprintln(w, g.Source)
+		_, _ = sourceColor.Fprintln(w, strings.ToUpper(string(g.Source)))
 
 		for _, e := range g.Entries {
 			write(w, "  ")
