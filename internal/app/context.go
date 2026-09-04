@@ -6,14 +6,14 @@ import (
 
 	"github.com/dhanush0x96c/blueprint/internal/builtin/templates"
 	"github.com/dhanush0x96c/blueprint/internal/config"
-	"github.com/dhanush0x96c/blueprint/internal/resolver"
+	"github.com/dhanush0x96c/blueprint/internal/source"
 )
 
 // Context holds runtime dependencies for the application.
 type Context struct {
 	Config   *config.Config
-	Sources  []resolver.Source
-	Resolver resolver.Resolver
+	Sources  []source.Source
+	Resolver source.Resolver
 	Options  Options
 }
 
@@ -28,13 +28,13 @@ func NewContext(cfg *config.Config, opts Options) *Context {
 	localFS := os.DirFS(cfg.TemplatesDir)
 	builtinFS := templates.Templates
 
-	sources := []resolver.Source{
+	sources := []source.Source{
 		{
-			Type:       resolver.SourceTypeUser,
+			Type:       source.TypeUser,
 			Filesystem: localFS,
 		},
 		{
-			Type:       resolver.SourceTypeBuiltin,
+			Type:       source.TypeBuiltin,
 			Filesystem: builtinFS,
 		},
 	}
@@ -43,6 +43,6 @@ func NewContext(cfg *config.Config, opts Options) *Context {
 		Config:   cfg,
 		Sources:  sources,
 		Options:  opts,
-		Resolver: resolver.NewChainResolver(sources...),
+		Resolver: source.NewChainResolver(sources...),
 	}
 }

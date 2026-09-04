@@ -10,7 +10,7 @@ it, and how the major components interact.
 - [3. Package Responsibilities](#3-package-responsibilities)
   - [3.1 `cmd`](#31-cmd)
   - [3.2 `internal/app`](#32-internalapp)
-  - [3.3 `internal/resolver`](#33-internalresolver)
+  - [3.3 `internal/source`](#33-internalsource)
   - [3.4 `internal/template`](#34-internaltemplate)
   - [3.5 `internal/vars`](#35-internalvars)
   - [3.6 `internal/prompt`](#36-internalprompt)
@@ -78,10 +78,10 @@ blueprint/
 ├── internal/
 │   ├── app/                         # Runtime context & DI
 │   │   └── context.go               # Context (Config, Sources, Resolver)
-│   ├── resolver/                    # Template source resolution
+│   ├── source/                      # Template source resolution & discovery
 │   │   ├── source.go                # Source model (FS + Metadata)
-│   │   ├── source_discoverer.go     # FS-backed template discovery
-│   │   ├── source_resolver.go       # FS-backed resolver
+│   │   ├── discoverer.go            # FS-backed template discovery
+│   │   ├── resolver.go              # FS-backed resolver
 │   │   └── chain.go                 # Chain-of-responsibility resolver
 │   ├── template/                    # Core template domain models & interfaces
 │   │   ├── model.go                 # Data structures (Template, Node, Context, Ref)
@@ -120,13 +120,13 @@ The CLI layer built on Cobra. It translates flags and arguments into `app.Contex
 
 Wires together configuration and template sources. It initializes the `ChainResolver` with user-defined and builtin sources.
 
-### 3.3 `internal/resolver`
+### 3.3 `internal/source`
 
 Handles the discovery and location of templates across different filesystems.
 
 - **Source:** Abstraction of a template repository (type, filesystem).
-- **SourceDiscoverer:** Discovers templates in a specific filesystem by walking directories for `template.yaml`.
-- **SourceResolver:** Finds templates in a specific filesystem by walking directories for `template.yaml`.
+- **Discoverer:** Discovers templates in a specific filesystem by walking directories for `template.yaml`.
+- **FSResolver:** Resolves templates from a source filesystem.
 - **ChainResolver:** Chains multiple resolvers together, trying multiple sources in order.
 
 ### 3.4 `internal/template`

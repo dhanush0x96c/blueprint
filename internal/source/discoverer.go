@@ -1,5 +1,5 @@
-// Package resolver provides mechanisms to discover and resolve templates across multiple sources.
-package resolver
+// Package source provides mechanisms to discover and resolve templates across multiple sources.
+package source
 
 import (
 	"fmt"
@@ -23,22 +23,22 @@ type DiscoverOptions struct {
 	IgnoreErrors bool
 }
 
-// SourceDiscoverer discovers templates from a source.
-type SourceDiscoverer struct {
+// Discoverer discovers templates from a source.
+type Discoverer struct {
 	source Source
 	loader MetadataLoader
 }
 
-// NewSourceDiscoverer creates a new SourceDiscoverer backed by the provided source.
-func NewSourceDiscoverer(source Source) *SourceDiscoverer {
-	return &SourceDiscoverer{
+// NewDiscoverer creates a new Discoverer backed by the provided source.
+func NewDiscoverer(source Source) *Discoverer {
+	return &Discoverer{
 		source: source,
 		loader: loader.NewLoader(),
 	}
 }
 
 // Discover finds all templates and returns them keyed by template directory path.
-func (d *SourceDiscoverer) Discover(opts DiscoverOptions) (map[string]*template.Metadata, error) {
+func (d *Discoverer) Discover(opts DiscoverOptions) (map[string]*template.Metadata, error) {
 	templates := make(map[string]*template.Metadata)
 
 	err := fs.WalkDir(d.source.Filesystem, ".", func(pth string, entry fs.DirEntry, err error) error {
@@ -80,7 +80,7 @@ func (d *SourceDiscoverer) Discover(opts DiscoverOptions) (map[string]*template.
 }
 
 // Exists checks if a template exists with the given name.
-func (d *SourceDiscoverer) Exists(name string) bool {
+func (d *Discoverer) Exists(name string) bool {
 	templates, err := d.Discover(DiscoverOptions{IgnoreErrors: true})
 	if err != nil {
 		return false

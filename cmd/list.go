@@ -5,7 +5,7 @@ import (
 
 	"github.com/dhanush0x96c/blueprint/internal/app"
 	"github.com/dhanush0x96c/blueprint/internal/cli"
-	"github.com/dhanush0x96c/blueprint/internal/resolver"
+	"github.com/dhanush0x96c/blueprint/internal/source"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/ui"
 	"github.com/spf13/cobra"
@@ -14,9 +14,9 @@ import (
 // NewListCmd creates the list command.
 func NewListCmd(appCtx *app.Context) *cobra.Command {
 	var (
-		source string
-		quiet  bool
-		tags   []string
+		sourceFilter string
+		quiet        bool
+		tags         []string
 	)
 
 	cmd := &cobra.Command{
@@ -35,7 +35,7 @@ func NewListCmd(appCtx *app.Context) *cobra.Command {
 				filterType = t
 			}
 
-			groups, err := discoverTemplates(appCtx, filterType, source, tags)
+			groups, err := discoverTemplates(appCtx, filterType, sourceFilter, tags)
 			if err != nil {
 				return err
 			}
@@ -46,7 +46,7 @@ func NewListCmd(appCtx *app.Context) *cobra.Command {
 	}
 
 	cmd.Flags().StringVarP(
-		&source,
+		&sourceFilter,
 		"source",
 		"s",
 		"",
@@ -104,9 +104,9 @@ func discoverTemplates(
 	return groups, nil
 }
 
-func discoverFromSource(src resolver.Source, filterType template.Type, filterTags []string) ([]ui.TemplateListEntry, error) {
-	d := resolver.NewSourceDiscoverer(src)
-	templates, err := d.Discover(resolver.DiscoverOptions{
+func discoverFromSource(src source.Source, filterType template.Type, filterTags []string) ([]ui.TemplateListEntry, error) {
+	d := source.NewDiscoverer(src)
+	templates, err := d.Discover(source.DiscoverOptions{
 		Type:         filterType,
 		Tags:         filterTags,
 		IgnoreErrors: true,

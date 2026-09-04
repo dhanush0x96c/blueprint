@@ -1,21 +1,21 @@
-// Package resolver_test contains unit tests for the resolver package.
-package resolver_test
+// Package source_test contains unit tests for the source package.
+package source_test
 
 import (
 	"os"
 	"path/filepath"
 	"testing"
 
-	"github.com/dhanush0x96c/blueprint/internal/resolver"
+	"github.com/dhanush0x96c/blueprint/internal/source"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/testutil"
 	"github.com/stretchr/testify/require"
 )
 
-func TestSourceDiscoverer_Exists(t *testing.T) {
+func TestDiscoverer_Exists(t *testing.T) {
 	base := t.TempDir()
-	d := resolver.NewSourceDiscoverer(resolver.Source{
-		Type:       resolver.SourceTypeUser,
+	d := source.NewDiscoverer(source.Source{
+		Type:       source.TypeUser,
 		Filesystem: os.DirFS(base),
 	})
 
@@ -39,10 +39,10 @@ func TestSourceDiscoverer_Exists(t *testing.T) {
 	})
 }
 
-func TestSourceDiscoverer_Discover(t *testing.T) {
+func TestDiscoverer_Discover(t *testing.T) {
 	base := t.TempDir()
-	d := resolver.NewSourceDiscoverer(resolver.Source{
-		Type:       resolver.SourceTypeUser,
+	d := source.NewDiscoverer(source.Source{
+		Type:       source.TypeUser,
 		Filesystem: os.DirFS(base),
 	})
 
@@ -59,13 +59,13 @@ func TestSourceDiscoverer_Discover(t *testing.T) {
 	testutil.WriteTemplateStruct(t, filepath.Join(base, "broken"), &template.Template{Name: "invalid", Type: template.TypeProject})
 
 	t.Run("all templates", func(t *testing.T) {
-		templates, err := d.Discover(resolver.DiscoverOptions{IgnoreErrors: true})
+		templates, err := d.Discover(source.DiscoverOptions{IgnoreErrors: true})
 		require.NoError(t, err)
 		require.Len(t, templates, 4)
 	})
 
 	t.Run("filter by type", func(t *testing.T) {
-		templates, err := d.Discover(resolver.DiscoverOptions{
+		templates, err := d.Discover(source.DiscoverOptions{
 			Type:         template.TypeProject,
 			IgnoreErrors: true,
 		})
@@ -77,7 +77,7 @@ func TestSourceDiscoverer_Discover(t *testing.T) {
 	})
 
 	t.Run("filter by tag", func(t *testing.T) {
-		templates, err := d.Discover(resolver.DiscoverOptions{
+		templates, err := d.Discover(source.DiscoverOptions{
 			Tags:         []string{"go"},
 			IgnoreErrors: true,
 		})
@@ -87,7 +87,7 @@ func TestSourceDiscoverer_Discover(t *testing.T) {
 	})
 
 	t.Run("filter by multiple tags", func(t *testing.T) {
-		templates, err := d.Discover(resolver.DiscoverOptions{
+		templates, err := d.Discover(source.DiscoverOptions{
 			Tags:         []string{"go", "auth"},
 			IgnoreErrors: true,
 		})
@@ -98,7 +98,7 @@ func TestSourceDiscoverer_Discover(t *testing.T) {
 	})
 
 	t.Run("filter by type and tag", func(t *testing.T) {
-		templates, err := d.Discover(resolver.DiscoverOptions{
+		templates, err := d.Discover(source.DiscoverOptions{
 			Type:         template.TypeFeature,
 			Tags:         []string{"auth"},
 			IgnoreErrors: true,
@@ -109,7 +109,7 @@ func TestSourceDiscoverer_Discover(t *testing.T) {
 	})
 
 	t.Run("error on invalid template when IgnoreErrors is false", func(t *testing.T) {
-		_, err := d.Discover(resolver.DiscoverOptions{IgnoreErrors: false})
+		_, err := d.Discover(source.DiscoverOptions{IgnoreErrors: false})
 		require.Error(t, err)
 	})
 }

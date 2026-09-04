@@ -1,5 +1,5 @@
-// Package resolver provides mechanisms to discover and resolve templates across multiple sources.
-package resolver
+// Package source provides mechanisms to discover and resolve templates across multiple sources.
+package source
 
 import (
 	"errors"
@@ -21,7 +21,7 @@ type ChainResolver struct {
 func NewChainResolver(sources ...Source) *ChainResolver {
 	resolvers := make([]Resolver, 0, len(sources))
 	for _, src := range sources {
-		resolvers = append(resolvers, NewSourceResolver(src))
+		resolvers = append(resolvers, NewFSResolver(src))
 	}
 	return &ChainResolver{resolvers: resolvers}
 }

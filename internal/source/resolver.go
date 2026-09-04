@@ -1,25 +1,25 @@
-package resolver
+package source
 
 import (
 	"github.com/dhanush0x96c/blueprint/internal/template"
 )
 
-// SourceResolver resolves templates from a source.
-type SourceResolver struct {
+// FSResolver resolves templates from a filesystem source.
+type FSResolver struct {
 	source     Source
-	discoverer *SourceDiscoverer
+	discoverer *Discoverer
 }
 
-// NewSourceResolver creates a resolver backed by the provided source.
-func NewSourceResolver(source Source) *SourceResolver {
-	return &SourceResolver{
+// NewFSResolver creates a resolver backed by the provided source.
+func NewFSResolver(source Source) *FSResolver {
+	return &FSResolver{
 		source:     source,
-		discoverer: NewSourceDiscoverer(source),
+		discoverer: NewDiscoverer(source),
 	}
 }
 
 // Resolve resolves templates from the configured source.
-func (r *SourceResolver) Resolve(ref template.Ref) (*template.ResolvedTemplate, error) {
+func (r *FSResolver) Resolve(ref template.Ref) (*template.ResolvedTemplate, error) {
 	templates, err := r.discoverer.Discover(DiscoverOptions{IgnoreErrors: true})
 	if err != nil {
 		return nil, err
