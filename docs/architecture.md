@@ -80,7 +80,8 @@ blueprint/
 │   │   └── context.go               # Context (Config, Sources, Resolver)
 │   ├── resolver/                    # Template source resolution
 │   │   ├── source.go                # Source model (FS + Metadata)
-│   │   ├── source_resolver.go       # FS-backed resolver & discovery
+│   │   ├── source_discoverer.go     # FS-backed template discovery
+│   │   ├── source_resolver.go       # FS-backed resolver
 │   │   └── chain.go                 # Chain-of-responsibility resolver
 │   ├── template/                    # Core template domain models & interfaces
 │   │   ├── model.go                 # Data structures (Template, Node, Context, Ref)
@@ -124,6 +125,7 @@ Wires together configuration and template sources. It initializes the `ChainReso
 Handles the discovery and location of templates across different filesystems.
 
 - **Source:** Abstraction of a template repository (type, filesystem).
+- **SourceDiscoverer:** Discovers templates in a specific filesystem by walking directories for `template.yaml`.
 - **SourceResolver:** Finds templates in a specific filesystem by walking directories for `template.yaml`.
 - **ChainResolver:** Chains multiple resolvers together, trying multiple sources in order.
 

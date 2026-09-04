@@ -105,8 +105,8 @@ func discoverTemplates(
 }
 
 func discoverFromSource(src resolver.Source, filterType template.Type, filterTags []string) ([]ui.TemplateListEntry, error) {
-	r := resolver.NewSourceResolver(src)
-	templates, err := r.Discover(resolver.DiscoverOptions{
+	d := resolver.NewSourceDiscoverer(src)
+	templates, err := d.Discover(resolver.DiscoverOptions{
 		Type:         filterType,
 		Tags:         filterTags,
 		IgnoreErrors: true,

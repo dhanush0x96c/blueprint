@@ -12,9 +12,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestSourceResolver_Exists(t *testing.T) {
+func TestSourceDiscoverer_Exists(t *testing.T) {
 	base := t.TempDir()
-	r := resolver.NewSourceResolver(resolver.Source{
+	d := resolver.NewSourceDiscoverer(resolver.Source{
 		Type:       resolver.SourceTypeUser,
 		Filesystem: os.DirFS(base),
 	})
@@ -26,22 +26,22 @@ func TestSourceResolver_Exists(t *testing.T) {
 		testutil.WithVariable(template.Variable{Name: "app", Role: template.RoleProjectName, Prompt: "?", Type: template.VariableTypeString})))
 
 	t.Run("returns true when template metadata name exists", func(t *testing.T) {
-		require.True(t, r.Exists("go-cli"))
+		require.True(t, d.Exists("go-cli"))
 	})
 
 	t.Run("returns false for directory path or directory name lookups", func(t *testing.T) {
-		require.False(t, r.Exists("exists"))
-		require.False(t, r.Exists("projects/go-cli"))
+		require.False(t, d.Exists("exists"))
+		require.False(t, d.Exists("projects/go-cli"))
 	})
 
 	t.Run("returns false when template name does not exist", func(t *testing.T) {
-		require.False(t, r.Exists("missing"))
+		require.False(t, d.Exists("missing"))
 	})
 }
 
-func TestSourceResolver_Discover(t *testing.T) {
+func TestSourceDiscoverer_Discover(t *testing.T) {
 	base := t.TempDir()
-	r := resolver.NewSourceResolver(resolver.Source{
+	d := resolver.NewSourceDiscoverer(resolver.Source{
 		Type:       resolver.SourceTypeUser,
 		Filesystem: os.DirFS(base),
 	})
@@ -59,13 +59,13 @@ func TestSourceResolver_Discover(t *testing.T) {
 	testutil.WriteTemplateStruct(t, filepath.Join(base, "broken"), &template.Template{Name: "invalid", Type: template.TypeProject})
 
 	t.Run("all templates", func(t *testing.T) {
-		templates, err := r.Discover(resolver.DiscoverOptions{IgnoreErrors: true})
+		templates, err := d.Discover(resolver.DiscoverOptions{IgnoreErrors: true})
 		require.NoError(t, err)
 		require.Len(t, templates, 4)
 	})
 
 	t.Run("filter by type", func(t *testing.T) {
-		templates, err := r.Discover(resolver.DiscoverOptions{
+		templates, err := d.Discover(resolver.DiscoverOptions{
 			Type:         template.TypeProject,
 			IgnoreErrors: true,
 		})
@@ -77,7 +77,7 @@ func TestSourceResolver_Discover(t *testing.T) {
 	})
 
 	t.Run("filter by tag", func(t *testing.T) {
-		templates, err := r.Discover(resolver.DiscoverOptions{
+		templates, err := d.Discover(resolver.DiscoverOptions{
 			Tags:         []string{"go"},
 			IgnoreErrors: true,
 		})
@@ -87,7 +87,7 @@ func TestSourceResolver_Discover(t *testing.T) {
 	})
 
 	t.Run("filter by multiple tags", func(t *testing.T) {
-		templates, err := r.Discover(resolver.DiscoverOptions{
+		templates, err := d.Discover(resolver.DiscoverOptions{
 			Tags:         []string{"go", "auth"},
 			IgnoreErrors: true,
 		})
@@ -98,7 +98,7 @@ func TestSourceResolver_Discover(t *testing.T) {
 	})
 
 	t.Run("filter by type and tag", func(t *testing.T) {
-		templates, err := r.Discover(resolver.DiscoverOptions{
+		templates, err := d.Discover(resolver.DiscoverOptions{
 			Type:         template.TypeFeature,
 			Tags:         []string{"auth"},
 			IgnoreErrors: true,
@@ -109,7 +109,7 @@ func TestSourceResolver_Discover(t *testing.T) {
 	})
 
 	t.Run("error on invalid template when IgnoreErrors is false", func(t *testing.T) {
-		_, err := r.Discover(resolver.DiscoverOptions{IgnoreErrors: false})
+		_, err := d.Discover(resolver.DiscoverOptions{IgnoreErrors: false})
 		require.Error(t, err)
 	})
 }
