@@ -1,11 +1,10 @@
 package cmd
 
 import (
-	"sort"
-
 	"github.com/dhanush0x96c/blueprint/internal/app"
 	"github.com/dhanush0x96c/blueprint/internal/cli"
 	"github.com/dhanush0x96c/blueprint/internal/source"
+	"github.com/dhanush0x96c/blueprint/internal/source/discoverer"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/ui"
 	"github.com/spf13/cobra"
@@ -35,12 +34,37 @@ func NewListCmd(appCtx *app.Context) *cobra.Command {
 				filterType = t
 			}
 
-			groups, err := discoverTemplates(appCtx, filterType, sourceFilter, tags)
+			groups, err := appCtx.Discoverer.Discover(discoverer.Options{
+				Type:         filterType,
+				Source:       source.Type(sourceFilter),
+				Tags:         tags,
+				IgnoreErrors: true,
+			})
 			if err != nil {
 				return err
 			}
 
-			ui.RenderTemplateList(groups, quiet, showType)
+			uiGroups := make([]ui.TemplateListGroup, 0, len(groups))
+			for _, g := range groups {
+				if g.Count == 0 {
+					continue
+				}
+
+				entries := make([]ui.TemplateListEntry, 0, len(g.Results))
+				for _, res := range g.Results {
+					entries = append(entries, ui.TemplateListEntry{
+						Name:        res.Metadata.Name,
+						Type:        res.Metadata.Type,
+						Description: res.Metadata.Description,
+					})
+				}
+				uiGroups = append(uiGroups, ui.TemplateListGroup{
+					Source:  g.Source,
+					Entries: entries,
+				})
+			}
+
+			ui.RenderTemplateList(uiGroups, quiet, showType)
 			return nil
 		},
 	}
@@ -70,72 +94,4 @@ func NewListCmd(appCtx *app.Context) *cobra.Command {
 	)
 
 	return cmd
-}
-
-func discoverTemplates(
-	appCtx *app.Context,
-	filterType template.Type,
-	sourceFilter string,
-	tags []string,
-) ([]ui.TemplateListGroup, error) {
-	var groups []ui.TemplateListGroup
-
-	for _, src := range appCtx.Sources {
-		if sourceFilter != "" && string(src.Type) != sourceFilter {
-			continue
-		}
-
-		entries, err := discoverFromSource(src, filterType, tags)
-		if err != nil {
-			// Skip source if it fails to discover (e.g., local dir doesn't exist)
-			continue
-		}
-
-		if len(entries) == 0 {
-			continue
-		}
-
-		groups = append(groups, ui.TemplateListGroup{
-			Source:  src.Type,
-			Entries: entries,
-		})
-	}
-
-	return groups, nil
-}
-
-func discoverFromSource(src source.Source, filterType template.Type, filterTags []string) ([]ui.TemplateListEntry, error) {
-	d := source.NewDiscoverer(src)
-	templates, err := d.Discover(source.DiscoverOptions{
-		Type:         filterType,
-		Tags:         filterTags,
-		IgnoreErrors: true,
-	})
-	if err != nil {
-		return nil, err
-	}
-
-	entries := make([]ui.TemplateListEntry, 0, len(templates))
-	for _, tmpl := range templates {
-		entries = append(entries, ui.TemplateListEntry{
-			Name:        tmpl.Name,
-			Type:        tmpl.Type,
-			Description: tmpl.Description,
-		})
-	}
-
-	typeOrder := map[template.Type]int{
-		template.TypeProject:   0,
-		template.TypeFeature:   1,
-		template.TypeComponent: 2,
-	}
-
-	sort.Slice(entries, func(i, j int) bool {
-		if entries[i].Type != entries[j].Type {
-			return typeOrder[entries[i].Type] < typeOrder[entries[j].Type]
-		}
-		return entries[i].Name < entries[j].Name
-	})
-
-	return entries, nil
 }

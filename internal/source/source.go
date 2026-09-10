@@ -1,3 +1,4 @@
+// Package source defines template sources and types.
 package source
 
 import "io/fs"

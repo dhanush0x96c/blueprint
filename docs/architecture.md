@@ -77,12 +77,11 @@ blueprint/
 │   └── list.go                      # Discovery command
 ├── internal/
 │   ├── app/                         # Runtime context & DI
-│   │   └── context.go               # Context (Config, Sources, Resolver)
-│   ├── source/                      # Template source resolution & discovery
+│   │   └── context.go               # Context (Config, Discoverer, Resolver)
+│   ├── source/                      # Template source models & subpackages
 │   │   ├── source.go                # Source model (FS + Metadata)
-│   │   ├── discoverer.go            # FS-backed template discovery
-│   │   ├── resolver.go              # FS-backed resolver
-│   │   └── chain.go                 # Chain-of-responsibility resolver
+│   │   ├── discoverer/              # Single and multi-source template discovery
+│   │   └── resolver/                # FS-backed & chain-of-responsibility resolvers
 │   ├── template/                    # Core template domain models & interfaces
 │   │   ├── model.go                 # Data structures (Template, Node, Context, Ref)
 │   │   ├── post_init.go             # Node post-init methods
@@ -122,12 +121,11 @@ Wires together configuration and template sources. It initializes the `ChainReso
 
 ### 3.3 `internal/source`
 
-Handles the discovery and location of templates across different filesystems.
+Handles template sources, discovery, and resolution through subpackages:
 
-- **Source:** Abstraction of a template repository (type, filesystem).
-- **Discoverer:** Discovers templates in a specific filesystem by walking directories for `template.yaml`.
-- **FSResolver:** Resolves templates from a source filesystem.
-- **ChainResolver:** Chains multiple resolvers together, trying multiple sources in order.
+- **`source` (root):** Core models (`Source`, `Type`).
+- **`source/discoverer`:** Single-source (`Discoverer`) and multi-source (`MultiSourceDiscoverer`) template discovery with sorting, filtering, and source grouping.
+- **`source/resolver`:** Template resolution from source filesystems (`FSResolver`) and composite resolution (`ChainResolver`).
 
 ### 3.4 `internal/template`
 

@@ -22,12 +22,12 @@ Module: `github.com/dhanush0x96c/blueprint` | Go 1.26.3
 | Package                       | Role                                                                                            |
 | ----------------------------- | ----------------------------------------------------------------------------------------------- |
 | `cmd/`                        | Cobra commands: `init`, `list`, `version`                                                       |
-| `internal/app/context.go`     | DI wiring: Config, Sources, ChainResolver                                                       |
+| `internal/app/context.go`     | DI wiring: Config, Discoverer, ChainResolver                                                    |
 | `internal/scaffold/`          | Orchestrates: resolve tree → collect vars → render → write                                      |
 | `internal/template/`          | Core models, node methods; subpackages: `validator`, `loader`, `composer`, `renderer`, `engine` |
 | `internal/vars/`              | Variable collector pipeline: CLI flags → defaults → inheritance → prompts                       |
 | `internal/prompt/`            | TUI via charmbracelet/huh                                                                       |
-| `internal/source/`            | Template resolution & discovery: User source → Builtin source (chain)                           |
+| `internal/source/`            | Template sources and types; subpackages: `discoverer`, `resolver`                               |
 | `internal/config/`            | Config loader (env prefix: `BLUEPRINT`), default path `~/.config/blueprint/templates`           |
 | `internal/builtin/templates/` | `//go:embed all:*` — embedded project/feature templates                                         |
 | `internal/testutil/`          | Shared test fakes, helpers, and YAML fixtures reused across package tests                       |

@@ -7,14 +7,16 @@ import (
 	"github.com/dhanush0x96c/blueprint/internal/builtin/templates"
 	"github.com/dhanush0x96c/blueprint/internal/config"
 	"github.com/dhanush0x96c/blueprint/internal/source"
+	"github.com/dhanush0x96c/blueprint/internal/source/discoverer"
+	"github.com/dhanush0x96c/blueprint/internal/source/resolver"
 )
 
 // Context holds runtime dependencies for the application.
 type Context struct {
-	Config   *config.Config
-	Sources  []source.Source
-	Resolver source.Resolver
-	Options  Options
+	Config     *config.Config
+	Discoverer *discoverer.MultiSourceDiscoverer
+	Resolver   resolver.Resolver
+	Options    Options
 }
 
 // Options holds CLI flags and runtime options.
@@ -40,9 +42,9 @@ func NewContext(cfg *config.Config, opts Options) *Context {
 	}
 
 	return &Context{
-		Config:   cfg,
-		Sources:  sources,
-		Options:  opts,
-		Resolver: source.NewChainResolver(sources...),
+		Config:     cfg,
+		Discoverer: discoverer.NewMultiSourceDiscoverer(sources...),
+		Resolver:   resolver.NewChainResolver(sources...),
+		Options:    opts,
 	}
 }

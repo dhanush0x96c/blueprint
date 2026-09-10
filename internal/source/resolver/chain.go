@@ -1,9 +1,9 @@
-// Package source provides mechanisms to discover and resolve templates across multiple sources.
-package source
+package resolver
 
 import (
 	"errors"
 
+	"github.com/dhanush0x96c/blueprint/internal/source"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 )
 
@@ -18,7 +18,7 @@ type ChainResolver struct {
 }
 
 // NewChainResolver creates a new chain resolver from the provided sources.
-func NewChainResolver(sources ...Source) *ChainResolver {
+func NewChainResolver(sources ...source.Source) *ChainResolver {
 	resolvers := make([]Resolver, 0, len(sources))
 	for _, src := range sources {
 		resolvers = append(resolvers, NewFSResolver(src))
