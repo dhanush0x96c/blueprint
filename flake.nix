@@ -84,6 +84,10 @@
               vhs
               bat
               eza
+
+              # Documentation & Markdown
+              markdownlint-cli2
+              prettier
             ];
 
             shellHook = ''

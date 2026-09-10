@@ -19,18 +19,18 @@ Module: `github.com/dhanush0x96c/blueprint` | Go 1.26.3
 
 ## Key Packages
 
-| Package                       | Role                                                                                             |
-| ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `cmd/`                        | Cobra commands: `init`, `list`, `version`                                                        |
-| `internal/app/context.go`     | DI wiring: Config, Sources, ChainResolver                                                        |
-| `internal/scaffold/`          | Orchestrates: resolve tree → collect vars → render → write                                       |
-| `internal/template/`          | Core models, node methods; subpackages: `validator`, `loader`, `composer`, `renderer`, `engine`  |
-| `internal/vars/`              | Variable collector pipeline: CLI flags → defaults → inheritance → prompts                        |
-| `internal/prompt/`            | TUI via charmbracelet/huh                                                                        |
-| `internal/source/`            | Template resolution & discovery: User source → Builtin source (chain)                            |
-| `internal/config/`            | Config loader (env prefix: `BLUEPRINT`), default path `~/.config/blueprint/templates`            |
-| `internal/builtin/templates/` | `//go:embed all:*` — embedded project/feature templates                                          |
-| `internal/testutil/`          | Shared test fakes, helpers, and YAML fixtures reused across package tests                        |
+| Package                       | Role                                                                                            |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| `cmd/`                        | Cobra commands: `init`, `list`, `version`                                                       |
+| `internal/app/context.go`     | DI wiring: Config, Sources, ChainResolver                                                       |
+| `internal/scaffold/`          | Orchestrates: resolve tree → collect vars → render → write                                      |
+| `internal/template/`          | Core models, node methods; subpackages: `validator`, `loader`, `composer`, `renderer`, `engine` |
+| `internal/vars/`              | Variable collector pipeline: CLI flags → defaults → inheritance → prompts                       |
+| `internal/prompt/`            | TUI via charmbracelet/huh                                                                       |
+| `internal/source/`            | Template resolution & discovery: User source → Builtin source (chain)                           |
+| `internal/config/`            | Config loader (env prefix: `BLUEPRINT`), default path `~/.config/blueprint/templates`           |
+| `internal/builtin/templates/` | `//go:embed all:*` — embedded project/feature templates                                         |
+| `internal/testutil/`          | Shared test fakes, helpers, and YAML fixtures reused across package tests                       |
 
 ## Commands
 
@@ -41,6 +41,8 @@ just build                       # build blueprint binary with version ldflags
 just test                        # run all tests
 just check                       # format, vet, lint, build, and test
 just lint                        # run golangci-lint
+just lint-md                     # run markdownlint on markdown files
+just fmt-md                      # format markdown files via markdownlint
 just tidy                        # go mod tidy
 just snapshot                    # test goreleaser release locally
 ```

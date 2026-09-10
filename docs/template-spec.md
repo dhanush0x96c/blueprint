@@ -42,7 +42,7 @@ Each template MUST live in its own directory and contain a `template.yaml` file 
 
 Example:
 
-```
+```text
 templates/
   projects/
     go-cli/

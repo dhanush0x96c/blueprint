@@ -39,7 +39,7 @@ it, and how the major components interact.
 
 Blueprint follows a pipeline architecture centered around a **Template Tree**. A user command enters through the CLI layer, resolves a template from a source, constructs a tree of templates (root + selected includes), collects variables through a multi-stage pipeline, renders all files in the tree, and writes them to disk.
 
-```
+```text
 CLI Command
     │
     ▼
@@ -68,7 +68,7 @@ UI Output (Result summary)
 
 ## 2. Directory Structure
 
-```
+```text
 blueprint/
 ├── main.go                          # Entry point → cmd.Execute()
 ├── cmd/                             # Cobra commands
@@ -162,13 +162,25 @@ Orchestrates the high-level workflow:
 4. Render the tree into a list of files.
 5. Write files to the destination directory.
 
+### 3.8 `internal/config`
+
+Handles application configuration loading from YAML files, environment variables, and CLI flags with sensible defaults.
+
+### 3.9 `internal/ui`
+
+Provides terminal output formatting, user-facing messaging, and styling for CLI commands.
+
+### 3.10 `internal/builtin/templates`
+
+Contains embedded project, feature, and component templates packaged directly into the binary using `go:embed`.
+
 ---
 
 ## 4. Core Data Flow
 
 ### 4.1 `blueprint init` Lifecycle
 
-```
+```text
 1. Resolve template reference (Name → SourceResolver)
 2. Load root template (YAML parsing + validation)
 3. Compose Tree:
@@ -188,6 +200,15 @@ Orchestrates the high-level workflow:
    - Create directories
    - Write content with safe-write semantics (don't overwrite unless forced)
 7. Render Result Summary (UI)
+```
+
+### 4.2 `blueprint list` Lifecycle
+
+```text
+1. Initialize App Context and ChainResolver
+2. Discover templates across registered sources (User, Builtin)
+3. Filter templates by type or tags if specified
+4. Render formatted template list or quiet output to terminal via UI
 ```
 
 ---

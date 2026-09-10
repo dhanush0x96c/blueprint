@@ -22,7 +22,7 @@ Complete command-line reference for Blueprint, the universal project scaffolding
 
 These flags are available for all commands:
 
-```
+```text
 --config string         Config file path (default: ~/.config/blueprint/config.yaml)
 --dry-run               Preview actions without writing files
 --verbose, -v           Enable verbose logging
@@ -53,7 +53,7 @@ blueprint init <template-name> [output-dir] [flags]
 
 **Flags:**
 
-```
+```text
 --var stringArray         Set template variable. Supports scoping (see Scoped Variables).
 --yes, -y                 Skip interactive prompts, use defaults
 --include stringArray     Force-enable optional features
@@ -121,7 +121,7 @@ blueprint add <template-name> [flags]
 
 **Flags:**
 
-```
+```text
 --target string          Target directory (default: current directory)
 --var stringArray        Set template variable (supports scoping)
 --yes, -y                Skip interactive prompts
@@ -179,7 +179,7 @@ blueprint list [projects|features|components] [flags]
 
 **Flags:**
 
-```
+```text
 --source, -s string      Filter by source: builtin, user (default: all)
 --quiet, -q              Show compact output (name only)
 --tags, -t stringSlice    Filter by tags (comma-separated). Matches templates that contain ANY of the specified tags.
@@ -211,7 +211,7 @@ blueprint list components --source builtin --tags docker,ci-cd
 
 Templates are grouped by source and display their type when listing all templates:
 
-```
+```text
 BUILTIN
   go-cli           project    Command-line application
   go-api           project    HTTP API service
@@ -252,7 +252,7 @@ blueprint search <query> [flags]
 
 **Flags:**
 
-```
+```text
 --language string        Filter by language
 --type string            Filter by type (project, feature, component)
 --tags stringArray       Filter by tags
@@ -312,13 +312,13 @@ blueprint version --verbose
 
 Basic output:
 
-```
+```text
 Blueprint v0.1.0
 ```
 
 Verbose output:
 
-```
+```text
 Blueprint v0.1.0
 Git Commit: a1b2c3d
 Build Date: 2024-02-15T10:30:00Z
@@ -403,7 +403,7 @@ Templates are referenced using unique identifiers:
 
 **Projects:**
 
-```
+```text
 go-cli
 node-api-express
 python-api-fastapi
@@ -411,7 +411,7 @@ python-api-fastapi
 
 **Features:**
 
-```
+```text
 go-testing
 go-database-postgres
 node-linting
@@ -419,7 +419,7 @@ node-linting
 
 **Components:**
 
-```
+```text
 docker
 ci-github-actions
 prometheus

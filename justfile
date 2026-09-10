@@ -84,6 +84,17 @@ vet:
 tidy:
     go mod tidy
 
+# Lint markdown files using markdownlint-cli2
+[group('lint')]
+lint-md *args:
+    markdownlint-cli2 {{ if args != "" { args } else { '"**/*.md" "#.direnv" "#dist"' } }}
+
+# Format markdown files using prettier and markdownlint-cli2
+[group('lint')]
+fmt-md *args:
+    prettier --write {{ if args != "" { args } else { '"**/*.md"' } }}
+    markdownlint-cli2 --fix {{ if args != "" { args } else { '"**/*.md" "#.direnv" "#dist"' } }}
+
 # Run all checks: formatting, vetting, linting, build verification, and tests
 [group('test')]
 check: fmt vet lint verify-build test

@@ -34,7 +34,7 @@ predictability, discoverability, and long‑term scalability across builtin and 
 
 Templates use kebab-case and follow this structure:
 
-```
+```text
 <language>-<archetype>[-<variant>]
 ```
 
@@ -46,7 +46,7 @@ Where:
 
 Examples:
 
-```
+```text
 go-cli
 go-api
 go-api-grpc
@@ -96,13 +96,13 @@ Variants should not duplicate archetype meaning.
 
 Incorrect:
 
-```
+```text
 node-web-api-express
 ```
 
 Correct:
 
-```
+```text
 node-api-express
 ```
 
@@ -112,7 +112,7 @@ node-api-express
 
 Subvariants are additional refinement segments appended after a variant.
 
-```
+```text
 python-api-fastapi-sqlalchemy
 ```
 
@@ -129,14 +129,14 @@ Language always appears first.
 
 Correct:
 
-```
+```text
 go-api
 node-api-express
 ```
 
 Incorrect:
 
-```
+```text
 api-go
 express-node
 ```
@@ -149,7 +149,7 @@ If a language has a clear default implementation, the variant may be omitted.
 
 Example:
 
-```
+```text
 go-api
 ```
 
@@ -157,7 +157,7 @@ This implies a canonical HTTP stack defined by Blueprint.
 
 If multiple frameworks are supported, the variant must be explicit:
 
-```
+```text
 node-api-express
 node-api-fastify
 ```
@@ -168,7 +168,7 @@ node-api-fastify
 
 Features and components follow the same naming rules when language-specific:
 
-```
+```text
 go-database-postgres
 go-logging
 node-auth-jwt
@@ -176,7 +176,7 @@ node-auth-jwt
 
 Language-agnostic components omit the language prefix:
 
-```
+```text
 docker
 ci-github-actions
 license-mit
@@ -205,7 +205,7 @@ The following patterns are not allowed:
 
 ## Examples (Canonical v1 Set)
 
-```
+```text
 go-cli
 go-api
 node-api-express
