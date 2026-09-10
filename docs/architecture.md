@@ -11,13 +11,14 @@ it, and how the major components interact.
   - [3.1 `cmd`](#31-cmd)
   - [3.2 `internal/app`](#32-internalapp)
   - [3.3 `internal/source`](#33-internalsource)
-  - [3.4 `internal/template`](#34-internaltemplate)
-  - [3.5 `internal/vars`](#35-internalvars)
-  - [3.6 `internal/prompt`](#36-internalprompt)
-  - [3.7 `internal/scaffold`](#37-internalscaffold)
-  - [3.8 `internal/config`](#38-internalconfig)
-  - [3.9 `internal/ui`](#39-internalui)
-  - [3.10 `internal/builtin/templates`](#310-internalbuiltintemplates)
+  - [3.4 `internal/resolver`](#34-internalresolver)
+  - [3.5 `internal/template`](#35-internaltemplate)
+  - [3.6 `internal/vars`](#36-internalvars)
+  - [3.7 `internal/prompt`](#37-internalprompt)
+  - [3.8 `internal/scaffold`](#38-internalscaffold)
+  - [3.9 `internal/config`](#39-internalconfig)
+  - [3.10 `internal/ui`](#310-internalui)
+  - [3.11 `internal/builtin/templates`](#311-internalbuiltintemplates)
 - [4. Core Data Flow](#4-core-data-flow)
   - [4.1 `blueprint init` Lifecycle](#41-blueprint-init-lifecycle)
   - [4.2 `blueprint list` Lifecycle](#42-blueprint-list-lifecycle)
@@ -80,8 +81,10 @@ blueprint/
 │   │   └── context.go               # Context (Config, Discoverer, Resolver)
 │   ├── source/                      # Template source models & subpackages
 │   │   ├── source.go                # Source model (FS + Metadata)
-│   │   ├── discoverer/              # Single and multi-source template discovery
-│   │   └── resolver/                # FS-backed & chain-of-responsibility resolvers
+│   │   └── discoverer/              # Single and multi-source template discovery
+│   ├── resolver/                    # FS-backed & chain-of-responsibility resolvers
+│   │   ├── resolver.go              # FSResolver implementation
+│   │   └── chain.go                 # ChainResolver implementation
 │   ├── template/                    # Core template domain models & interfaces
 │   │   ├── model.go                 # Data structures (Template, Node, Context, Ref)
 │   │   ├── post_init.go             # Node post-init methods
@@ -121,13 +124,18 @@ Wires together configuration and template sources. It initializes the `ChainReso
 
 ### 3.3 `internal/source`
 
-Handles template sources, discovery, and resolution through subpackages:
+Handles template sources and discovery:
 
 - **`source` (root):** Core models (`Source`, `Type`).
 - **`source/discoverer`:** Single-source (`Discoverer`) and multi-source (`MultiSourceDiscoverer`) template discovery with sorting, filtering, and source grouping.
-- **`source/resolver`:** Template resolution from source filesystems (`FSResolver`) and composite resolution (`ChainResolver`).
 
-### 3.4 `internal/template`
+### 3.4 `internal/resolver`
+
+Handles template resolution across sources:
+
+- **`resolver`:** Template resolution from source filesystems (`FSResolver`) and composite resolution (`ChainResolver`).
+
+### 3.5 `internal/template`
 
 The domain foundation and processing engine of Blueprint. It is organized into modular subpackages:
 
@@ -138,7 +146,7 @@ The domain foundation and processing engine of Blueprint. It is organized into m
 - **`template/renderer`:** Renders files using Go's `text/template` with a rich function map and dynamic path interpolation.
 - **`template/engine`:** High-level orchestrator facade unifying loader, composer, renderer, and validator.
 
-### 3.5 `internal/vars`
+### 3.6 `internal/vars`
 
 A dedicated package for populating variable contexts.
 
@@ -146,11 +154,11 @@ A dedicated package for populating variable contexts.
 - **Inheritance:** Automatically propagates variables from parent nodes to child nodes based on `inherits` mappings in `template.yaml`.
 - **Pipeline:** Collects variables in a specific order: CLI flags → Template Defaults → Inheritance → Interactive Prompts.
 
-### 3.6 `internal/prompt`
+### 3.7 `internal/prompt`
 
 Low-level TUI interaction using [charmbracelet/huh](https://github.com/charmbracelet/huh). It is used by the `vars.PromptCollector` to interact with the user.
 
-### 3.7 `internal/scaffold`
+### 3.8 `internal/scaffold`
 
 Orchestrates the high-level workflow:
 
@@ -160,15 +168,15 @@ Orchestrates the high-level workflow:
 4. Render the tree into a list of files.
 5. Write files to the destination directory.
 
-### 3.8 `internal/config`
+### 3.9 `internal/config`
 
 Handles application configuration loading from YAML files, environment variables, and CLI flags with sensible defaults.
 
-### 3.9 `internal/ui`
+### 3.10 `internal/ui`
 
 Provides terminal output formatting, user-facing messaging, and styling for CLI commands.
 
-### 3.10 `internal/builtin/templates`
+### 3.11 `internal/builtin/templates`
 
 Contains embedded project, feature, and component templates packaged directly into the binary using `go:embed`.
 
@@ -179,7 +187,7 @@ Contains embedded project, feature, and component templates packaged directly in
 ### 4.1 `blueprint init` Lifecycle
 
 ```text
-1. Resolve template reference (Name → SourceResolver)
+1. Resolve template reference (Name → Resolver)
 2. Load root template (YAML parsing + validation)
 3. Compose Tree:
    - Walk includes recursively

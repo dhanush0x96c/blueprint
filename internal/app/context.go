@@ -6,9 +6,9 @@ import (
 
 	"github.com/dhanush0x96c/blueprint/internal/builtin/templates"
 	"github.com/dhanush0x96c/blueprint/internal/config"
+	"github.com/dhanush0x96c/blueprint/internal/resolver"
 	"github.com/dhanush0x96c/blueprint/internal/source"
 	"github.com/dhanush0x96c/blueprint/internal/source/discoverer"
-	"github.com/dhanush0x96c/blueprint/internal/source/resolver"
 )
 
 // Context holds runtime dependencies for the application.

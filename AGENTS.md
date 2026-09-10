@@ -27,7 +27,8 @@ Module: `github.com/dhanush0x96c/blueprint` | Go 1.26.3
 | `internal/template/`          | Core models, node methods; subpackages: `validator`, `loader`, `composer`, `renderer`, `engine` |
 | `internal/vars/`              | Variable collector pipeline: CLI flags → defaults → inheritance → prompts                       |
 | `internal/prompt/`            | TUI via charmbracelet/huh                                                                       |
-| `internal/source/`            | Template sources and types; subpackages: `discoverer`, `resolver`                               |
+| `internal/source/`            | Template sources and types; subpackage: `discoverer`                                            |
+| `internal/resolver/`          | Template resolution across sources: `FSResolver`, `ChainResolver`                               |
 | `internal/config/`            | Config loader (env prefix: `BLUEPRINT`), default path `~/.config/blueprint/templates`           |
 | `internal/builtin/templates/` | `//go:embed all:*` — embedded project/feature templates                                         |
 | `internal/testutil/`          | Shared test fakes, helpers, and YAML fixtures reused across package tests                       |
