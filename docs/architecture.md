@@ -83,7 +83,7 @@ blueprint/
 │   │   ├── source.go                # Source model (FS + Metadata)
 │   │   └── discoverer/              # Single and multi-source template discovery
 │   ├── resolver/                    # FS-backed & chain-of-responsibility resolvers
-│   │   ├── resolver.go              # FSResolver implementation
+│   │   ├── fs.go                    # FSResolver implementation
 │   │   └── chain.go                 # ChainResolver implementation
 │   ├── template/                    # Core template domain models & interfaces
 │   │   ├── model.go                 # Data structures (Template, Node, Context, Ref)
