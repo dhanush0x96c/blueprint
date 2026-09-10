@@ -41,10 +41,15 @@ func NewContext(cfg *config.Config, opts Options) *Context {
 		},
 	}
 
+	resolvers := make([]resolver.Resolver, 0, len(sources))
+	for _, src := range sources {
+		resolvers = append(resolvers, resolver.NewFSResolver(src))
+	}
+
 	return &Context{
 		Config:     cfg,
 		Discoverer: discoverer.NewMultiSourceDiscoverer(sources...),
-		Resolver:   resolver.NewChainResolver(sources...),
+		Resolver:   resolver.NewChainResolver(resolvers...),
 		Options:    opts,
 	}
 }

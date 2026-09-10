@@ -3,7 +3,6 @@ package resolver
 import (
 	"errors"
 
-	"github.com/dhanush0x96c/blueprint/internal/source"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 )
 
@@ -17,12 +16,8 @@ type ChainResolver struct {
 	resolvers []Resolver
 }
 
-// NewChainResolver creates a new chain resolver from the provided sources.
-func NewChainResolver(sources ...source.Source) *ChainResolver {
-	resolvers := make([]Resolver, 0, len(sources))
-	for _, src := range sources {
-		resolvers = append(resolvers, NewFSResolver(src))
-	}
+// NewChainResolver creates a new chain resolver from the provided resolvers.
+func NewChainResolver(resolvers ...Resolver) *ChainResolver {
 	return &ChainResolver{resolvers: resolvers}
 }
 

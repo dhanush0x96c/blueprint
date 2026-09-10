@@ -61,7 +61,10 @@ func TestChainResolver_Resolve(t *testing.T) {
 	userSource := source.Source{Type: source.TypeUser, Filesystem: userFS}
 	builtinSource := source.Source{Type: source.TypeBuiltin, Filesystem: builtinFS}
 
-	chain := resolver.NewChainResolver(userSource, builtinSource)
+	chain := resolver.NewChainResolver(
+		resolver.NewFSResolver(userSource),
+		resolver.NewFSResolver(builtinSource),
+	)
 
 	t.Run("resolves from first source when present in both (precedence)", func(t *testing.T) {
 		res, err := chain.Resolve(template.Ref{Name: "app"})
@@ -90,5 +93,17 @@ func TestChainResolver_Resolve(t *testing.T) {
 		require.Error(t, err)
 		var notFound *template.NotFoundError
 		assert.ErrorAs(t, err, &notFound)
+	})
+
+	t.Run("works with arbitrary resolver implementations", func(t *testing.T) {
+		fake := &testutil.FakeResolver{
+			Templates: map[string]*template.Template{
+				"custom": testutil.NewTemplate("custom"),
+			},
+		}
+		customChain := resolver.NewChainResolver(fake)
+		res, err := customChain.Resolve(template.Ref{Name: "custom"})
+		require.NoError(t, err)
+		assert.Equal(t, "custom", res.Path)
 	})
 }

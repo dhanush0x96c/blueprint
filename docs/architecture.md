@@ -120,7 +120,7 @@ The CLI layer built on Cobra. It translates flags and arguments into `app.Contex
 
 ### 3.2 `internal/app`
 
-Wires together configuration and template sources. It initializes the `ChainResolver` with user-defined and builtin sources.
+Wires together configuration, template sources, and resolvers. It initializes the `ChainResolver` with resolvers for user-defined and builtin sources.
 
 ### 3.3 `internal/source`
 
