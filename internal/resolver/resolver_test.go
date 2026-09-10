@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/dhanush0x96c/blueprint/internal/catalog"
 	"github.com/dhanush0x96c/blueprint/internal/resolver"
-	"github.com/dhanush0x96c/blueprint/internal/source"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/testutil"
 	"github.com/stretchr/testify/assert"
@@ -16,7 +16,7 @@ import (
 func TestFSResolver_Resolve(t *testing.T) {
 	base := t.TempDir()
 	fsys := os.DirFS(base)
-	src := source.Source{Type: source.TypeUser, Filesystem: fsys}
+	src := catalog.Source{Type: catalog.SourceTypeUser, Filesystem: fsys}
 
 	testutil.WriteTemplateStruct(t, filepath.Join(base, "projects", "go-cli"), testutil.NewTemplate("go-cli",
 		testutil.WithVariable(template.Variable{Name: "app", Role: template.RoleProjectName, Prompt: "?", Type: template.VariableTypeString})))
@@ -58,8 +58,8 @@ func TestChainResolver_Resolve(t *testing.T) {
 	testutil.WriteTemplateStruct(t, filepath.Join(builtinBase, "features", "docker"), testutil.NewTemplate("docker",
 		testutil.WithType(template.TypeFeature)))
 
-	userSource := source.Source{Type: source.TypeUser, Filesystem: userFS}
-	builtinSource := source.Source{Type: source.TypeBuiltin, Filesystem: builtinFS}
+	userSource := catalog.Source{Type: catalog.SourceTypeUser, Filesystem: userFS}
+	builtinSource := catalog.Source{Type: catalog.SourceTypeBuiltin, Filesystem: builtinFS}
 
 	chain := resolver.NewChainResolver(
 		resolver.NewFSResolver(userSource),

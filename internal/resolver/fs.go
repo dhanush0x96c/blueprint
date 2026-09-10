@@ -2,20 +2,19 @@
 package resolver
 
 import (
-	"github.com/dhanush0x96c/blueprint/internal/source"
-	"github.com/dhanush0x96c/blueprint/internal/source/discoverer"
+	"github.com/dhanush0x96c/blueprint/internal/catalog"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 )
 
 // FSResolver resolves templates from a filesystem source.
 type FSResolver struct {
-	discoverer *discoverer.Discoverer
+	discoverer *catalog.Discoverer
 }
 
 // NewFSResolver creates a resolver backed by the provided source.
-func NewFSResolver(src source.Source) *FSResolver {
+func NewFSResolver(src catalog.Source) *FSResolver {
 	return &FSResolver{
-		discoverer: discoverer.NewDiscoverer(src),
+		discoverer: catalog.NewDiscoverer(src),
 	}
 }
 

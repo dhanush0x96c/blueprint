@@ -5,16 +5,15 @@ import (
 	"os"
 
 	"github.com/dhanush0x96c/blueprint/internal/builtin/templates"
+	"github.com/dhanush0x96c/blueprint/internal/catalog"
 	"github.com/dhanush0x96c/blueprint/internal/config"
 	"github.com/dhanush0x96c/blueprint/internal/resolver"
-	"github.com/dhanush0x96c/blueprint/internal/source"
-	"github.com/dhanush0x96c/blueprint/internal/source/discoverer"
 )
 
 // Context holds runtime dependencies for the application.
 type Context struct {
 	Config     *config.Config
-	Discoverer *discoverer.MultiSourceDiscoverer
+	Discoverer *catalog.MultiSourceDiscoverer
 	Resolver   resolver.Resolver
 	Options    Options
 }
@@ -30,13 +29,13 @@ func NewContext(cfg *config.Config, opts Options) *Context {
 	localFS := os.DirFS(cfg.TemplatesDir)
 	builtinFS := templates.Templates
 
-	sources := []source.Source{
+	sources := []catalog.Source{
 		{
-			Type:       source.TypeUser,
+			Type:       catalog.SourceTypeUser,
 			Filesystem: localFS,
 		},
 		{
-			Type:       source.TypeBuiltin,
+			Type:       catalog.SourceTypeBuiltin,
 			Filesystem: builtinFS,
 		},
 	}
@@ -48,7 +47,7 @@ func NewContext(cfg *config.Config, opts Options) *Context {
 
 	return &Context{
 		Config:     cfg,
-		Discoverer: discoverer.NewMultiSourceDiscoverer(sources...),
+		Discoverer: catalog.NewMultiSourceDiscoverer(sources...),
 		Resolver:   resolver.NewChainResolver(resolvers...),
 		Options:    opts,
 	}

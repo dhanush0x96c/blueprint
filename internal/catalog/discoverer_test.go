@@ -1,12 +1,11 @@
-package discoverer_test
+package catalog_test
 
 import (
 	"os"
 	"path/filepath"
 	"testing"
 
-	"github.com/dhanush0x96c/blueprint/internal/source"
-	"github.com/dhanush0x96c/blueprint/internal/source/discoverer"
+	source "github.com/dhanush0x96c/blueprint/internal/catalog"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/testutil"
 	"github.com/stretchr/testify/assert"
@@ -15,8 +14,8 @@ import (
 
 func TestDiscoverer_Discover(t *testing.T) {
 	base := t.TempDir()
-	d := discoverer.NewDiscoverer(source.Source{
-		Type:       source.TypeUser,
+	d := source.NewDiscoverer(source.Source{
+		Type:       source.SourceTypeUser,
 		Filesystem: os.DirFS(base),
 	})
 
@@ -36,7 +35,7 @@ func TestDiscoverer_Discover(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, results, 4)
 
-		nameMap := make(map[string]discoverer.Result)
+		nameMap := make(map[string]source.Result)
 		for _, res := range results {
 			require.NotNil(t, res.FS)
 			require.NotEmpty(t, res.Path)
@@ -67,8 +66,8 @@ func TestDiscoverer_Discover(t *testing.T) {
 	})
 
 	t.Run("empty or nil filesystem", func(t *testing.T) {
-		nilD := discoverer.NewDiscoverer(source.Source{
-			Type:       source.TypeUser,
+		nilD := source.NewDiscoverer(source.Source{
+			Type:       source.SourceTypeUser,
 			Filesystem: nil,
 		})
 		results, err := nilD.Discover()
@@ -76,8 +75,8 @@ func TestDiscoverer_Discover(t *testing.T) {
 		assert.Nil(t, results)
 
 		emptyDir := t.TempDir()
-		emptyD := discoverer.NewDiscoverer(source.Source{
-			Type:       source.TypeUser,
+		emptyD := source.NewDiscoverer(source.Source{
+			Type:       source.SourceTypeUser,
 			Filesystem: os.DirFS(emptyDir),
 		})
 		results, err = emptyD.Discover()
@@ -105,25 +104,25 @@ func TestMultiSourceDiscoverer_Discover(t *testing.T) {
 		testutil.WithType(template.TypeFeature),
 		testutil.WithTags("devops")))
 
-	userSource := source.Source{Type: source.TypeUser, Filesystem: os.DirFS(userBase)}
-	builtinSource := source.Source{Type: source.TypeBuiltin, Filesystem: os.DirFS(builtinBase)}
+	userSource := source.Source{Type: source.SourceTypeUser, Filesystem: os.DirFS(userBase)}
+	builtinSource := source.Source{Type: source.SourceTypeBuiltin, Filesystem: os.DirFS(builtinBase)}
 
-	multi := discoverer.NewMultiSourceDiscoverer(userSource, builtinSource)
+	multi := source.NewMultiSourceDiscoverer(userSource, builtinSource)
 
 	t.Run("discovers all templates grouped by source with count and sorted", func(t *testing.T) {
-		groups, err := multi.Discover(discoverer.Options{})
+		groups, err := multi.Discover(source.Options{})
 		require.NoError(t, err)
 		require.Len(t, groups, 2)
 
 		// First group: User
-		assert.Equal(t, source.TypeUser, groups[0].Source)
+		assert.Equal(t, source.SourceTypeUser, groups[0].Source)
 		assert.Equal(t, 2, groups[0].Count)
 		require.Len(t, groups[0].Results, 2)
 		assert.Equal(t, "my-cli", groups[0].Results[0].Metadata.Name)      // project
 		assert.Equal(t, "custom-auth", groups[0].Results[1].Metadata.Name) // feature
 
 		// Second group: Builtin, sorted by Project -> Feature -> Component
-		assert.Equal(t, source.TypeBuiltin, groups[1].Source)
+		assert.Equal(t, source.SourceTypeBuiltin, groups[1].Source)
 		assert.Equal(t, 3, groups[1].Count)
 		require.Len(t, groups[1].Results, 3)
 		assert.Equal(t, "go-api", groups[1].Results[0].Metadata.Name) // project
@@ -132,69 +131,69 @@ func TestMultiSourceDiscoverer_Discover(t *testing.T) {
 	})
 
 	t.Run("filter by template type", func(t *testing.T) {
-		groups, err := multi.Discover(discoverer.Options{
+		groups, err := multi.Discover(source.Options{
 			Type: template.TypeProject,
 		})
 		require.NoError(t, err)
 		require.Len(t, groups, 2)
 
-		assert.Equal(t, source.TypeUser, groups[0].Source)
+		assert.Equal(t, source.SourceTypeUser, groups[0].Source)
 		assert.Equal(t, 1, groups[0].Count)
 		assert.Equal(t, "my-cli", groups[0].Results[0].Metadata.Name)
 
-		assert.Equal(t, source.TypeBuiltin, groups[1].Source)
+		assert.Equal(t, source.SourceTypeBuiltin, groups[1].Source)
 		assert.Equal(t, 1, groups[1].Count)
 		assert.Equal(t, "go-api", groups[1].Results[0].Metadata.Name)
 	})
 
 	t.Run("filter by source", func(t *testing.T) {
-		groups, err := multi.Discover(discoverer.Options{
-			Source: source.TypeBuiltin,
+		groups, err := multi.Discover(source.Options{
+			Source: source.SourceTypeBuiltin,
 		})
 		require.NoError(t, err)
 		require.Len(t, groups, 1)
 
-		assert.Equal(t, source.TypeBuiltin, groups[0].Source)
+		assert.Equal(t, source.SourceTypeBuiltin, groups[0].Source)
 		assert.Equal(t, 3, groups[0].Count)
 	})
 
 	t.Run("filter by tag", func(t *testing.T) {
-		groups, err := multi.Discover(discoverer.Options{
+		groups, err := multi.Discover(source.Options{
 			Tags: []string{"auth"},
 		})
 		require.NoError(t, err)
 		require.Len(t, groups, 1)
 
-		assert.Equal(t, source.TypeUser, groups[0].Source)
+		assert.Equal(t, source.SourceTypeUser, groups[0].Source)
 		assert.Equal(t, 1, groups[0].Count)
 		assert.Equal(t, "custom-auth", groups[0].Results[0].Metadata.Name)
 	})
 
 	t.Run("filter by multiple tags", func(t *testing.T) {
-		groups, err := multi.Discover(discoverer.Options{
+		groups, err := multi.Discover(source.Options{
 			Tags: []string{"auth", "devops"},
 		})
 		require.NoError(t, err)
 		require.Len(t, groups, 2)
 
-		assert.Equal(t, source.TypeUser, groups[0].Source)
+		assert.Equal(t, source.SourceTypeUser, groups[0].Source)
 		assert.Equal(t, 1, groups[0].Count)
 		assert.Equal(t, "custom-auth", groups[0].Results[0].Metadata.Name)
 
-		assert.Equal(t, source.TypeBuiltin, groups[1].Source)
+		assert.Equal(t, source.SourceTypeBuiltin, groups[1].Source)
 		assert.Equal(t, 1, groups[1].Count)
 		assert.Equal(t, "docker", groups[1].Results[0].Metadata.Name)
 	})
 
 	t.Run("filter by type and tag", func(t *testing.T) {
-		groups, err := multi.Discover(discoverer.Options{
+		groups, err := multi.Discover(source.Options{
 			Type: template.TypeFeature,
 			Tags: []string{"devops"},
 		})
 		require.NoError(t, err)
 		require.Len(t, groups, 1)
 
-		assert.Equal(t, source.TypeBuiltin, groups[0].Source)
+		assert.Equal(t, source.SourceTypeBuiltin, groups[0].Source)
 		assert.Equal(t, 1, groups[0].Count)
 		assert.Equal(t, "docker", groups[0].Results[0].Metadata.Name)
 	})
@@ -204,13 +203,13 @@ func TestMultiSourceDiscoverer_Discover(t *testing.T) {
 		testutil.WriteTemplateStruct(t, filepath.Join(extraUserBase, "projects", "extra-cli"), testutil.NewTemplate("extra-cli",
 			testutil.WithVariable(template.Variable{Name: "app", Role: template.RoleProjectName, Prompt: "?", Type: template.VariableTypeString})))
 
-		extraUserSource := source.Source{Type: source.TypeUser, Filesystem: os.DirFS(extraUserBase)}
-		multiSame := discoverer.NewMultiSourceDiscoverer(userSource, extraUserSource)
+		extraUserSource := source.Source{Type: source.SourceTypeUser, Filesystem: os.DirFS(extraUserBase)}
+		multiSame := source.NewMultiSourceDiscoverer(userSource, extraUserSource)
 
-		groups, err := multiSame.Discover(discoverer.Options{})
+		groups, err := multiSame.Discover(source.Options{})
 		require.NoError(t, err)
 		require.Len(t, groups, 1)
-		assert.Equal(t, source.TypeUser, groups[0].Source)
+		assert.Equal(t, source.SourceTypeUser, groups[0].Source)
 		assert.Equal(t, 3, groups[0].Count)
 		// sorted: my-cli and extra-cli are projects, custom-auth is feature
 		assert.Equal(t, "extra-cli", groups[0].Results[0].Metadata.Name)
@@ -224,17 +223,17 @@ func TestMultiSourceDiscoverer_Discover(t *testing.T) {
 		require.NoError(t, os.MkdirAll(brokenDir, 0o755))
 		require.NoError(t, os.WriteFile(filepath.Join(brokenDir, "template.yaml"), []byte("invalid: yaml: ["), 0o600))
 
-		errSource := source.Source{Type: source.TypeUser, Filesystem: os.DirFS(errBase)}
-		multiErr := discoverer.NewMultiSourceDiscoverer(errSource, builtinSource)
+		errSource := source.Source{Type: source.SourceTypeUser, Filesystem: os.DirFS(errBase)}
+		multiErr := source.NewMultiSourceDiscoverer(errSource, builtinSource)
 
 		// With IgnoreErrors false, returns error
-		_, err := multiErr.Discover(discoverer.Options{IgnoreErrors: false})
+		_, err := multiErr.Discover(source.Options{IgnoreErrors: false})
 		require.Error(t, err)
 
 		// With IgnoreErrors true, ignores error and discovers valid templates
-		groups, err := multiErr.Discover(discoverer.Options{IgnoreErrors: true})
+		groups, err := multiErr.Discover(source.Options{IgnoreErrors: true})
 		require.NoError(t, err)
 		require.Len(t, groups, 1)
-		assert.Equal(t, source.TypeBuiltin, groups[0].Source)
+		assert.Equal(t, source.SourceTypeBuiltin, groups[0].Source)
 	})
 }

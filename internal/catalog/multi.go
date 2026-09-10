@@ -1,4 +1,4 @@
-package discoverer
+package catalog
 
 import (
 	"errors"
@@ -6,40 +6,42 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dhanush0x96c/blueprint/internal/source"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 )
 
 // ResultGroup represents discovered template results grouped by source type.
 type ResultGroup struct {
-	Source  source.Type
+	Source  SourceType
 	Count   int
 	Results []Result
 }
 
-// Options contains options for template discovery and filtering.
-type Options struct {
+// DiscoverOptions contains options for template discovery and filtering.
+type DiscoverOptions struct {
 	Type         template.Type
-	Source       source.Type
+	Source       SourceType
 	Tags         []string
 	IgnoreErrors bool
 }
 
+// Options is an alias for DiscoverOptions.
+type Options = DiscoverOptions
+
 // MultiSourceDiscoverer discovers templates across multiple sources with filtering and sorting.
 type MultiSourceDiscoverer struct {
-	sources []source.Source
+	sources []Source
 }
 
 // NewMultiSourceDiscoverer creates a new MultiSourceDiscoverer backed by the provided sources.
-func NewMultiSourceDiscoverer(sources ...source.Source) *MultiSourceDiscoverer {
+func NewMultiSourceDiscoverer(sources ...Source) *MultiSourceDiscoverer {
 	return &MultiSourceDiscoverer{sources: sources}
 }
 
 // Discover finds templates across all sources, applies filtering and sorting, and groups results by source type.
-func (m *MultiSourceDiscoverer) Discover(opts Options) ([]ResultGroup, error) {
+func (m *MultiSourceDiscoverer) Discover(opts DiscoverOptions) ([]ResultGroup, error) {
 	var (
 		groups   []ResultGroup
-		groupMap = make(map[source.Type]int)
+		groupMap = make(map[SourceType]int)
 		allErrs  []error
 	)
 

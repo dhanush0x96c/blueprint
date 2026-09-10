@@ -10,7 +10,7 @@ it, and how the major components interact.
 - [3. Package Responsibilities](#3-package-responsibilities)
   - [3.1 `cmd`](#31-cmd)
   - [3.2 `internal/app`](#32-internalapp)
-  - [3.3 `internal/source`](#33-internalsource)
+  - [3.3 `internal/catalog`](#33-internalcatalog)
   - [3.4 `internal/resolver`](#34-internalresolver)
   - [3.5 `internal/template`](#35-internaltemplate)
   - [3.6 `internal/vars`](#36-internalvars)
@@ -79,9 +79,10 @@ blueprint/
 ├── internal/
 │   ├── app/                         # Runtime context & DI
 │   │   └── context.go               # Context (Config, Discoverer, Resolver)
-│   ├── source/                      # Template source models & subpackages
+│   ├── catalog/                     # Template source models & discovery
 │   │   ├── source.go                # Source model (FS + Metadata)
-│   │   └── discoverer/              # Single and multi-source template discovery
+│   │   ├── discoverer.go            # Single-source template discovery
+│   │   └── multi.go                 # Multi-source template discovery
 │   ├── resolver/                    # FS-backed & chain-of-responsibility resolvers
 │   │   ├── fs.go                    # FSResolver implementation
 │   │   └── chain.go                 # ChainResolver implementation
@@ -122,12 +123,11 @@ The CLI layer built on Cobra. It translates flags and arguments into `app.Contex
 
 Wires together configuration, template sources, and resolvers. It initializes the `ChainResolver` with resolvers for user-defined and builtin sources.
 
-### 3.3 `internal/source`
+### 3.3 `internal/catalog`
 
 Handles template sources and discovery:
 
-- **`source` (root):** Core models (`Source`, `Type`).
-- **`source/discoverer`:** Single-source (`Discoverer`) and multi-source (`MultiSourceDiscoverer`) template discovery with sorting, filtering, and source grouping.
+- **`catalog`:** Core models (`Source`, `SourceType`), single-source discovery (`Discoverer`), and multi-source discovery (`MultiSourceDiscoverer`) with sorting, filtering, and source grouping.
 
 ### 3.4 `internal/resolver`
 

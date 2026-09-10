@@ -27,7 +27,7 @@ Module: `github.com/dhanush0x96c/blueprint` | Go 1.26.3
 | `internal/template/`          | Core models, node methods; subpackages: `validator`, `loader`, `composer`, `renderer`, `engine` |
 | `internal/vars/`              | Variable collector pipeline: CLI flags → defaults → inheritance → prompts                       |
 | `internal/prompt/`            | TUI via charmbracelet/huh                                                                       |
-| `internal/source/`            | Template sources and types; subpackage: `discoverer`                                            |
+| `internal/catalog/`           | Template sources and discovery: `Discoverer`, `MultiSourceDiscoverer`                           |
 | `internal/resolver/`          | Template resolution across sources: `FSResolver`, `ChainResolver`                               |
 | `internal/config/`            | Config loader (env prefix: `BLUEPRINT`), default path `~/.config/blueprint/templates`           |
 | `internal/builtin/templates/` | `//go:embed all:*` — embedded project/feature templates                                         |
@@ -65,7 +65,7 @@ This is a `jj` repo — always use `jj` commands instead of `git` for version co
 
 ## Test Conventions
 
-- Package tests use external `_test` packages (`template_test`, `source_test`) for black-box coverage
+- Package tests use external `_test` packages (`template_test`, `catalog_test`) for black-box coverage
 - testify helpers: `require.NoError` / `assert.Equal` etc.
 - Tests use `t.TempDir()` + `os.DirFS` for temp filesystem
 - Shared fakes/helpers/fixtures live in `internal/testutil` (instead of being duplicated per test file)

@@ -1,5 +1,4 @@
-// Package discoverer provides mechanisms to discover templates across sources.
-package discoverer
+package catalog
 
 import (
 	"errors"
@@ -7,7 +6,6 @@ import (
 	"io/fs"
 	"path"
 
-	"github.com/dhanush0x96c/blueprint/internal/source"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/template/loader"
 )
@@ -26,12 +24,12 @@ type Result struct {
 
 // Discoverer discovers templates from a single source without options.
 type Discoverer struct {
-	source source.Source
+	source Source
 	loader MetadataLoader
 }
 
 // NewDiscoverer creates a new single-source Discoverer.
-func NewDiscoverer(src source.Source) *Discoverer {
+func NewDiscoverer(src Source) *Discoverer {
 	return &Discoverer{
 		source: src,
 		loader: loader.NewLoader(),

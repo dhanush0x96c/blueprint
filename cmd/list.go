@@ -2,9 +2,8 @@ package cmd
 
 import (
 	"github.com/dhanush0x96c/blueprint/internal/app"
+	"github.com/dhanush0x96c/blueprint/internal/catalog"
 	"github.com/dhanush0x96c/blueprint/internal/cli"
-	"github.com/dhanush0x96c/blueprint/internal/source"
-	"github.com/dhanush0x96c/blueprint/internal/source/discoverer"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/ui"
 	"github.com/spf13/cobra"
@@ -34,9 +33,9 @@ func NewListCmd(appCtx *app.Context) *cobra.Command {
 				filterType = t
 			}
 
-			groups, err := appCtx.Discoverer.Discover(discoverer.Options{
+			groups, err := appCtx.Discoverer.Discover(catalog.DiscoverOptions{
 				Type:         filterType,
-				Source:       source.Type(sourceFilter),
+				Source:       catalog.SourceType(sourceFilter),
 				Tags:         tags,
 				IgnoreErrors: true,
 			})

@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/dhanush0x96c/blueprint/internal/source"
+	"github.com/dhanush0x96c/blueprint/internal/catalog"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/fatih/color"
 )
@@ -19,7 +19,7 @@ type TemplateListEntry struct {
 
 // TemplateListGroup represents a group of templates from a single source.
 type TemplateListGroup struct {
-	Source  source.Type
+	Source  catalog.SourceType
 	Entries []TemplateListEntry
 }
 
