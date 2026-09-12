@@ -157,7 +157,7 @@ Templates may include other templates.
 
 ```yaml
 includes:
-  - template: go-testing
+  - name: go-testing
     enabled_by_default: true
 ```
 
@@ -165,7 +165,7 @@ includes:
 
 | Field                | Required | Description                                                 |
 | -------------------- | -------- | ----------------------------------------------------------- |
-| `template`           | Yes      | Template name                                               |
+| `name`               | Yes      | Template name                                               |
 | `enabled_by_default` | No       | Default inclusion state (default: `false`)                  |
 | `mount`              | No       | Subdirectory to place the included template (projects only) |
 | `inherits`           | No       | Mapping of parent variables to child variables              |
@@ -191,7 +191,7 @@ The `inherits` field allows a parent template to pass its variable values to an 
 
 ```yaml
 includes:
-  - template: go-api
+  - name: go-api
     inherits:
       api_name: project_name # child variable 'api_name' takes value of parent 'project_name'
 ```
@@ -263,7 +263,7 @@ Example usage:
 
 ## 6. Post-Init Commands
 
-Templates may define commands to execute after scaffolding.
+Templates may define commands suggested for execution after scaffolding.
 
 ```yaml
 post_init:
@@ -278,7 +278,7 @@ post_init:
 | `command` | Yes      | Command to execute                                   |
 | `workdir` | No       | Working directory for the command (relative to root) |
 
-Post-init commands from composed templates are appended in resolution order.
+Post-init commands from composed templates are collected in resolution order and displayed in the result summary upon completion.
 
 ---
 

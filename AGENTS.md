@@ -25,12 +25,15 @@ Module: `github.com/dhanush0x96c/blueprint` | Go 1.26.3
 | `internal/app/context.go`     | DI wiring: Config, Discoverer, ChainResolver                                                    |
 | `internal/scaffold/`          | Orchestrates: resolve tree → collect vars → render → write                                      |
 | `internal/template/`          | Core models, node methods; subpackages: `validator`, `loader`, `composer`, `renderer`, `engine` |
-| `internal/vars/`              | Variable collector pipeline: CLI flags → defaults → inheritance → prompts                       |
+| `internal/vars/`              | Variable collector pipeline: defaults → CLI flags → prompts → inheritance                       |
 | `internal/prompt/`            | TUI via charmbracelet/huh                                                                       |
 | `internal/catalog/`           | Template sources and discovery: `Discoverer`, `MultiSourceDiscoverer`                           |
 | `internal/resolver/`          | Template resolution across sources: `FSResolver`, `ChainResolver`                               |
-| `internal/config/`            | Config loader (env prefix: `BLUEPRINT`), default path `~/.config/blueprint/templates`           |
+| `internal/config/`            | Config loader (env prefix: `BLUEPRINT`), default templates path `~/.config/blueprint/templates` |
 | `internal/builtin/templates/` | `//go:embed all:*` — embedded project/feature templates                                         |
+| `internal/cli/`               | CLI argument validation and error types                                                         |
+| `internal/ui/`                | Terminal output formatting, result and error rendering                                          |
+| `internal/version/`           | Version build metadata (Version, GitCommit, BuildDate)                                          |
 | `internal/testutil/`          | Shared test fakes, helpers, and YAML fixtures reused across package tests                       |
 
 ## Commands
@@ -65,7 +68,7 @@ This is a `jj` repo — always use `jj` commands instead of `git` for version co
 
 ## Test Conventions
 
-- Package tests use external `_test` packages (`template_test`, `catalog_test`) for black-box coverage
+- Package tests use external `_test` packages (e.g. `catalog_test`, `resolver_test`) for black-box coverage
 - testify helpers: `require.NoError` / `assert.Equal` etc.
 - Tests use `t.TempDir()` + `os.DirFS` for temp filesystem
 - Shared fakes/helpers/fixtures live in `internal/testutil` (instead of being duplicated per test file)
@@ -80,7 +83,7 @@ This is a `jj` repo — always use `jj` commands instead of `git` for version co
 - `.tmpl` files: rendered via Go text/template, `.tmpl` stripped in output
 - Non-`.tmpl` files: copied as-is
 - Dest paths also processed as templates
-- Builtin template funcs: `toLower`, `toUpper`, `toInt`, `default`, `coalesce`, `joinPath`, etc. (see `renderer.go:191`)
+- Builtin template funcs: `toLower`, `toUpper`, `toInt`, `default`, `coalesce`, `joinPath`, etc. (see `renderer.go`)
 
 ## Key Behaviors
 
@@ -97,7 +100,7 @@ This is a `jj` repo — always use `jj` commands instead of `git` for version co
 
 ## Architecture Notes
 
-- Pipeline: CLI args → Resolve template → Build Node tree (composition) → Collect vars (CLI→defaults→inheritance→prompts) → Render → Write
+- Pipeline: CLI args → Resolve template → Build Node tree (composition) → Collect vars (defaults→CLI→prompts→inheritance) → Render → Write
 - User templates in `~/.config/blueprint/templates` override builtins
 - Version injected at build via ldflags (`-X github.com/dhanush0x96c/blueprint/internal/version.Version=...`)
 - Config file at `~/.config/blueprint/config.yaml` (optional)

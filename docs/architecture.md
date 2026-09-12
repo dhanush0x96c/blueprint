@@ -19,6 +19,9 @@ it, and how the major components interact.
   - [3.9 `internal/config`](#39-internalconfig)
   - [3.10 `internal/ui`](#310-internalui)
   - [3.11 `internal/builtin/templates`](#311-internalbuiltintemplates)
+  - [3.12 `internal/cli`](#312-internalcli)
+  - [3.13 `internal/version`](#313-internalversion)
+  - [3.14 `internal/testutil`](#314-internaltestutil)
 - [4. Core Data Flow](#4-core-data-flow)
   - [4.1 `blueprint init` Lifecycle](#41-blueprint-init-lifecycle)
   - [4.2 `blueprint list` Lifecycle](#42-blueprint-list-lifecycle)
@@ -53,7 +56,7 @@ Template Resolution (Chain: User → Builtin)
 Template Tree Construction (Composition + Include Selection)
     │
     ▼
-Variable Collection Pipeline (CLI → Default → Inheritance → Prompt)
+Variable Collection Pipeline (Defaults → CLI → Prompts → Inheritance)
     │
     ▼
 Template Rendering (Recursive walk of the tree)
@@ -75,12 +78,13 @@ blueprint/
 ├── cmd/                             # Cobra commands
 │   ├── root.go                      # Context setup & global flags
 │   ├── init.go                      # Scaffolding command
-│   └── list.go                      # Discovery command
+│   ├── list.go                      # Discovery command
+│   └── version.go                   # Version command
 ├── internal/
 │   ├── app/                         # Runtime context & DI
 │   │   └── context.go               # Context (Config, Discoverer, Resolver)
 │   ├── catalog/                     # Template source models & discovery
-│   │   ├── source.go                # Source model (FS + Metadata)
+│   │   ├── source.go                # Source model (locally stored templates)
 │   │   ├── discoverer.go            # Single-source template discovery
 │   │   └── multi.go                 # Multi-source template discovery
 │   ├── resolver/                    # FS-backed & chain-of-responsibility resolvers
@@ -105,9 +109,13 @@ blueprint/
 │   │   └── engine.go                # Input, Select, MultiSelect prompts
 │   ├── scaffold/                    # Scaffolding orchestration
 │   │   ├── scaffolder.go            # Workflow coordinator
+│   │   ├── variables.go             # Variable pipeline execution
 │   │   └── writer.go                # Safe file writing
 │   ├── config/                      # Configuration management
 │   ├── ui/                          # Terminal output formatting
+│   ├── cli/                         # CLI argument validation & error types
+│   ├── version/                     # Build version metadata
+│   ├── testutil/                    # Shared test fakes, helpers & fixtures
 │   └── builtin/templates/           # Embedded templates (go:embed)
 ```
 
@@ -152,7 +160,7 @@ A dedicated package for populating variable contexts.
 
 - **Collector:** Interface for mutation of `RenderContexts`.
 - **Inheritance:** Automatically propagates variables from parent nodes to child nodes based on `inherits` mappings in `template.yaml`.
-- **Pipeline:** Collects variables in a specific order: CLI flags → Template Defaults → Inheritance → Interactive Prompts.
+- **Pipeline:** Collects variables in a specific order: Template Defaults → CLI flags → Interactive Prompts → Inheritance propagation.
 
 ### 3.7 `internal/prompt`
 
@@ -180,6 +188,18 @@ Provides terminal output formatting, user-facing messaging, and styling for CLI 
 
 Contains embedded project, feature, and component templates packaged directly into the binary using `go:embed`.
 
+### 3.12 `internal/cli`
+
+Provides CLI argument validation (e.g. template type filters) and associated error types (`InvalidTemplateTypeError`).
+
+### 3.13 `internal/version`
+
+Holds version and build metadata (`Version`, `GitCommit`, `BuildDate`) injected during compilation via ldflags.
+
+### 3.14 `internal/testutil`
+
+Shared test helpers, filesystem fakes, and YAML fixtures reused across package tests.
+
 ---
 
 ## 4. Core Data Flow
@@ -194,10 +214,10 @@ Contains embedded project, feature, and component templates packaged directly in
    - If include is optional, call ConfirmIncludes (TUI Multi-select)
    - Create Node tree
 4. Collect Variables (for each node in tree):
-   - Apply --var flags (CLICollector)
    - Apply default values (DefaultCollector)
-   - Propagate from parents (Inheritance)
+   - Apply --var flags (CLICollector)
    - Prompt for remaining missing values (PromptCollector)
+   - Propagate inherited values from parents (ApplyInheritance)
 5. Render Tree:
    - Walk tree recursively
    - Render destination paths
@@ -223,10 +243,10 @@ Contains embedded project, feature, and component templates packaged directly in
 
 ### 5.1 Source Model
 
-A `Source` represents a location where templates are stored.
+A `Source` represents a location where templates are locally stored. It pairs a `SourceType` (`builtin` or `user`) with an `io/fs.FS` filesystem:
 
-- **Builtin:** Templates embedded in the binary.
-- **User:** Local filesystem directory (e.g., `~/.config/blueprint/templates`).
+- **User:** Local filesystem directory (`os.DirFS`), defaulting to `~/.config/blueprint/templates` (allows local overrides).
+- **Builtin:** Templates embedded directly in the binary (`embed.FS`).
 
 ### 5.2 Resolver Interface
 
@@ -278,11 +298,12 @@ The `Renderer` processes the tree recursively.
 
 ## 8. Error Handling
 
-Blueprint uses specialized error types:
+Blueprint handles errors systematically across pipeline stages:
 
-- `NotFoundError`: When a reference cannot be resolved.
-- `CircularDependencyError`: When composition detects a loop in includes.
-- `ValidationError`: For invalid `template.yaml` files or missing required variables.
+- `template.NotFoundError`: Returned when a template reference cannot be resolved from any source.
+- `cli.InvalidTemplateTypeError`: Returned when an invalid template type argument is passed to CLI commands.
+- **Circular Dependencies:** Composition recursively checks the active include stack and returns an error detailing the dependency cycle.
+- **Validation Failures:** Struct tags (`go-playground/validator`) and domain rules (e.g., single `project_name` role, option lists) are validated and joined using `errors.Join`.
 
 ---
 

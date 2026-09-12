@@ -97,9 +97,8 @@ blueprint init go-cli existing-dir --force
 
 When run without `--yes`, Blueprint will:
 
-1. Prompt for required variables
-2. Offer optional features (from `enabled_by_default: false` includes)
-3. Confirm before writing files
+1. Offer optional features (from template includes)
+2. Prompt for required variables (with defaults pre-filled)
 
 Press `Ctrl+C` at any prompt to cancel safely.
 
@@ -520,15 +519,14 @@ blueprint list projects
 
 ## Exit Codes
 
-Blueprint uses standard exit codes:
+Blueprint defines standard exit codes:
 
 - `0` - Success
-- `1` - General error
-- `2` - Misuse of command (invalid arguments)
+- `1` - General error (runtime failures, validation errors, filesystem issues)
+- `2` - Misuse of command (invalid arguments or unsupported template type)
 - `3` - Template not found
-- `4` - Validation failed
-- `5` - Filesystem error (permission denied, disk full)
-- `130` - Interrupted by user (Ctrl+C)
+
+_Note: Exit codes `4` (validation failed), `5` (filesystem error), and `130` (interrupted) are defined constants reserved for granular error reporting._
 
 Use exit codes in scripts:
 
@@ -673,7 +671,6 @@ EOF
 
 ## Further Reading
 
-- [Template Specification](../docs/template-spec.md) - How to write templates
-- [Template Naming](../docs/template-naming.md) - Naming conventions
-- [Architecture](../docs/architecture.md) - How Blueprint works internally
-- [Examples](../docs/examples/) - Template creation examples
+- [Template Specification](template-spec.md) - How to write templates
+- [Template Naming](template-naming.md) - Naming conventions
+- [Architecture](architecture.md) - How Blueprint works internally
