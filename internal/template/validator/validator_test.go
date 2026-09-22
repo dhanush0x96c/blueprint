@@ -50,7 +50,6 @@ func TestValidator_Validate(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			err := v.Validate(tc.tmpl)
 			if tc.wantErr {
@@ -155,8 +154,6 @@ func TestValidator_ValidateVariables(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		tc := tc
-
 		t.Run(tc.name, func(t *testing.T) {
 			opts := []testutil.TemplateOption{testutil.WithType(template.TypeProject)}
 			for _, v := range tc.variables {
@@ -240,7 +237,6 @@ func TestValidator_ValidateProjectNameRole(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			err := v.Validate(tc.tmpl)
 			if tc.wantErr {
@@ -335,7 +331,6 @@ func TestValidator_ValidateTree(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			err := v.ValidateTree(tc.root)
 			if tc.wantErr {
@@ -543,7 +538,6 @@ func TestValidator_ValidateContext(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := template.NewTemplateContext(tc.values)
 			err := v.ValidateContext(tc.tmpl, ctx)
@@ -616,7 +610,6 @@ func TestValidator_Validate_DefaultTypes(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			tmpl := &template.Template{
 				Name:      "typed",
@@ -684,7 +677,6 @@ func TestValidator_ValidateTreeContexts(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			err := v.ValidateTreeContexts(root, tc.contexts)
 			if tc.wantErr {
