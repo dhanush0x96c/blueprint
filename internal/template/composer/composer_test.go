@@ -46,15 +46,24 @@ func TestCompose(t *testing.T) {
 	})
 
 	t.Run("with includes builds tree", func(t *testing.T) {
+		inc := template.Include{
+			Name:             "logging",
+			EnabledByDefault: true,
+			Mount:            "internal/logging",
+			Inherits: map[string]string{
+				"service_name": "project_name",
+			},
+		}
 		base := testutil.NewTemplate(
 			"base",
-			testutil.WithInclude(template.Include{Name: "logging", EnabledByDefault: true}),
+			testutil.WithInclude(inc),
 			testutil.WithVariable(template.Variable{Name: "project_name"}),
 		)
 
 		logging := testutil.NewTemplate(
 			"logging",
 			testutil.WithVariable(template.Variable{Name: "log_level"}),
+			testutil.WithVariable(template.Variable{Name: "service_name"}),
 			testutil.WithFile(template.File{Dest: "logger.go"}),
 		)
 
@@ -85,6 +94,9 @@ func TestCompose(t *testing.T) {
 		require.Len(t, out.Children, 1)
 		assert.Equal(t, "0.0", out.Children[0].ID)
 		assert.Equal(t, "logging", out.Children[0].Template.Name)
+		childNode := out.Children[0]
+		assert.Equal(t, inc.Mount, childNode.Mount)
+		assert.Equal(t, inc.Inherits, childNode.Inherited)
 	})
 
 	t.Run("circular dependency detected", func(t *testing.T) {
