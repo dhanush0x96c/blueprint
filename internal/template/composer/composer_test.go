@@ -11,11 +11,19 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func confirmNone(_ []template.Include) ([]template.Include, error) {
+	return nil, nil
+}
+
+func confirmAll(includes []template.Include) ([]template.Include, error) {
+	return includes, nil
+}
+
 func TestCompose(t *testing.T) {
 	t.Run("single template no includes", func(t *testing.T) {
-		l := &testutil.FakeLoader{}
+		loader := &testutil.FakeLoader{}
 		resolver := &testutil.FakeResolver{}
-		c := composer.NewComposer(resolver, l)
+		c := composer.NewComposer(resolver, loader)
 
 		tmpl := testutil.NewTemplate(
 			"base",
@@ -29,13 +37,12 @@ func TestCompose(t *testing.T) {
 			Path:     "base",
 		}
 
-		out, err := c.Compose(loaded, func(_ []template.Include) ([]template.Include, error) {
-			return nil, nil
-		})
+		out, err := c.Compose(loaded, confirmNone)
 		require.NoError(t, err)
 
 		assert.Equal(t, "base", out.Template.Name)
-		assert.Len(t, out.Children, 0)
+		assert.Equal(t, "0", out.ID)
+		assert.Empty(t, out.Children)
 	})
 
 	t.Run("with includes builds tree", func(t *testing.T) {
@@ -55,14 +62,14 @@ func TestCompose(t *testing.T) {
 			"logging": logging,
 		}
 
-		l := &testutil.FakeLoader{
+		loader := &testutil.FakeLoader{
 			Templates: templates,
 		}
 		resolver := &testutil.FakeResolver{
 			Templates: templates,
 		}
 
-		c := composer.NewComposer(resolver, l)
+		c := composer.NewComposer(resolver, loader)
 
 		loaded := &template.LoadedTemplate{
 			Template: base,
@@ -70,36 +77,40 @@ func TestCompose(t *testing.T) {
 			Path:     "base",
 		}
 
-		out, err := c.Compose(loaded, func(includes []template.Include) ([]template.Include, error) {
-			return includes, nil
-		})
-		require.NoError(t, err)
+		out, err := c.Compose(loaded, confirmAll)
 
+		require.NoError(t, err)
+		assert.Equal(t, "0", out.ID)
 		assert.Equal(t, "base", out.Template.Name)
 		require.Len(t, out.Children, 1)
+		assert.Equal(t, "0.0", out.Children[0].ID)
 		assert.Equal(t, "logging", out.Children[0].Template.Name)
 	})
 
 	t.Run("circular dependency detected", func(t *testing.T) {
-		a := testutil.NewTemplate("a",
-			testutil.WithInclude(template.Include{Name: "b", EnabledByDefault: true}))
+		a := testutil.NewTemplate(
+			"a",
+			testutil.WithInclude(template.Include{Name: "b", EnabledByDefault: true}),
+		)
 
-		b := testutil.NewTemplate("b",
-			testutil.WithInclude(template.Include{Name: "a", EnabledByDefault: true}))
+		b := testutil.NewTemplate(
+			"b",
+			testutil.WithInclude(template.Include{Name: "a", EnabledByDefault: true}),
+		)
 
 		templates := map[string]*template.Template{
 			"a": a,
 			"b": b,
 		}
 
-		l := &testutil.FakeLoader{
+		loader := &testutil.FakeLoader{
 			Templates: templates,
 		}
 		resolver := &testutil.FakeResolver{
 			Templates: templates,
 		}
 
-		c := composer.NewComposer(resolver, l)
+		c := composer.NewComposer(resolver, loader)
 
 		loaded := &template.LoadedTemplate{
 			Template: a,
@@ -107,34 +118,38 @@ func TestCompose(t *testing.T) {
 			Path:     "a",
 		}
 
-		_, err := c.Compose(loaded, func(includes []template.Include) ([]template.Include, error) {
-			return includes, nil
-		})
+		_, err := c.Compose(loaded, confirmAll)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "circular dependency")
 	})
 
 	t.Run("optional includes confirm called", func(t *testing.T) {
-		base := testutil.NewTemplate("base",
+		base := testutil.NewTemplate(
+			"base",
 			testutil.WithInclude(template.Include{Name: "logging", EnabledByDefault: false}),
-			testutil.WithInclude(template.Include{Name: "metrics", EnabledByDefault: false}))
+			testutil.WithInclude(template.Include{Name: "metrics", EnabledByDefault: false}),
+		)
 
-		logging := testutil.NewTemplate("logging")
-		metrics := testutil.NewTemplate("metrics")
+		logging := testutil.NewTemplate(
+			"logging",
+		)
+		metrics := testutil.NewTemplate(
+			"metrics",
+		)
 
 		templates := map[string]*template.Template{
 			"logging": logging,
 			"metrics": metrics,
 		}
 
-		l := &testutil.FakeLoader{
+		loader := &testutil.FakeLoader{
 			Templates: templates,
 		}
 		resolver := &testutil.FakeResolver{
 			Templates: templates,
 		}
 
-		c := composer.NewComposer(resolver, l)
+		c := composer.NewComposer(resolver, loader)
 
 		loaded := &template.LoadedTemplate{
 			Template: base,
@@ -142,7 +157,6 @@ func TestCompose(t *testing.T) {
 			Path:     "base",
 		}
 
-		// Enable only logging
 		confirm := func(includes []template.Include) ([]template.Include, error) {
 			var enabled []template.Include
 			for _, inc := range includes {
@@ -162,19 +176,29 @@ func TestCompose(t *testing.T) {
 	})
 
 	t.Run("assigns IDs", func(t *testing.T) {
-		root := testutil.NewTemplate("root",
+		root := testutil.NewTemplate(
+			"root",
 			testutil.WithInclude(template.Include{Name: "child0", EnabledByDefault: true}),
-			testutil.WithInclude(template.Include{Name: "child1", EnabledByDefault: true}))
+			testutil.WithInclude(template.Include{Name: "child1", EnabledByDefault: true}),
+		)
 
-		child0 := testutil.NewTemplate("child0")
+		child0 := testutil.NewTemplate(
+			"child0",
+		)
 
-		child1 := testutil.NewTemplate("child1",
+		child1 := testutil.NewTemplate(
+			"child1",
 			testutil.WithInclude(template.Include{Name: "grandchild0", EnabledByDefault: true}),
-			testutil.WithInclude(template.Include{Name: "grandchild1", EnabledByDefault: true}))
+			testutil.WithInclude(template.Include{Name: "grandchild1", EnabledByDefault: true}),
+		)
 
-		grandchild0 := testutil.NewTemplate("grandchild0")
+		grandchild0 := testutil.NewTemplate(
+			"grandchild0",
+		)
 
-		grandchild1 := testutil.NewTemplate("grandchild1")
+		grandchild1 := testutil.NewTemplate(
+			"grandchild1",
+		)
 
 		templates := map[string]*template.Template{
 			"child0":      child0,
@@ -183,14 +207,14 @@ func TestCompose(t *testing.T) {
 			"grandchild1": grandchild1,
 		}
 
-		l := &testutil.FakeLoader{
+		loader := &testutil.FakeLoader{
 			Templates: templates,
 		}
 		resolver := &testutil.FakeResolver{
 			Templates: templates,
 		}
 
-		c := composer.NewComposer(resolver, l)
+		c := composer.NewComposer(resolver, loader)
 
 		loaded := &template.LoadedTemplate{
 			Template: root,
@@ -198,9 +222,7 @@ func TestCompose(t *testing.T) {
 			Path:     "root",
 		}
 
-		out, err := c.Compose(loaded, func(includes []template.Include) ([]template.Include, error) {
-			return includes, nil
-		})
+		out, err := c.Compose(loaded, confirmAll)
 		require.NoError(t, err)
 
 		assert.Equal(t, "0", out.ID)
