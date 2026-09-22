@@ -1,15 +1,13 @@
 package ui
 
 import (
-	"os"
+	"io"
 
 	"github.com/dhanush0x96c/blueprint/internal/scaffold"
 )
 
 // RenderResult prints a summary of the scaffolding result to stdout.
-func RenderResult(result *scaffold.Result) {
-	w := os.Stdout
-
+func RenderResult(w io.Writer, result *scaffold.Result) {
 	if len(result.FilesWritten) > 0 {
 		writeln(w, "\nFiles written:")
 		for _, f := range result.FilesWritten {

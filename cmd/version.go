@@ -14,13 +14,14 @@ func NewVersionCmd(appCtx *app.Context) *cobra.Command {
 		Use:   "version",
 		Short: "Print version information",
 		Long:  "Print the version, commit hash, and build date of Blueprint.",
-		Run: func(_ *cobra.Command, _ []string) {
+		Run: func(cmd *cobra.Command, _ []string) {
+			w := cmd.OutOrStdout()
 			if appCtx.Options.Verbose {
-				fmt.Printf("Blueprint %s\n", version.Version)
-				fmt.Printf("Git Commit: %s\n", version.GitCommit)
-				fmt.Printf("Build Date: %s\n", version.BuildDate)
+				_, _ = fmt.Fprintf(w, "Blueprint %s\n", version.Version)
+				_, _ = fmt.Fprintf(w, "Git Commit: %s\n", version.GitCommit)
+				_, _ = fmt.Fprintf(w, "Build Date: %s\n", version.BuildDate)
 			} else {
-				fmt.Printf("Blueprint %s\n", version.Version)
+				_, _ = fmt.Fprintf(w, "Blueprint %s\n", version.Version)
 			}
 		},
 	}

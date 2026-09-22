@@ -68,8 +68,9 @@ func NewRootCmd() *cobra.Command {
 
 // Execute runs the root command and returns the exit code.
 func Execute() int {
-	if err := NewRootCmd().Execute(); err != nil {
-		ui.RenderError(err)
+	cmd := NewRootCmd()
+	if err := cmd.Execute(); err != nil {
+		ui.RenderError(cmd.ErrOrStderr(), err)
 		return ui.ExitCode(err)
 	}
 	return ui.ExitSuccess

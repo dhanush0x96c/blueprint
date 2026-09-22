@@ -3,27 +3,27 @@ package ui
 
 import (
 	"errors"
-	"os"
+	"io"
 
 	"github.com/dhanush0x96c/blueprint/internal/cli"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 )
 
 // RenderError dispatches the given error to the appropriate renderer based on its type.
-func RenderError(err error) {
+func RenderError(w io.Writer, err error) {
 	var templateNotFoundErr *template.NotFoundError
 	var invalidTemplateTypeErr *cli.InvalidTemplateTypeError
 
 	switch {
 	case errors.As(err, &templateNotFoundErr):
-		renderTemplateNotFound(templateNotFoundErr)
+		renderTemplateNotFound(w, templateNotFoundErr)
 	case errors.As(err, &invalidTemplateTypeErr):
-		renderInvalidTemplateType(invalidTemplateTypeErr)
+		renderInvalidTemplateType(w, invalidTemplateTypeErr)
 	default:
-		renderDefault(err)
+		renderDefault(w, err)
 	}
 }
 
-func renderDefault(err error) {
-	write(os.Stderr, "error: %v\n", err)
+func renderDefault(w io.Writer, err error) {
+	write(w, "error: %v\n", err)
 }

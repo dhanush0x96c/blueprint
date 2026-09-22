@@ -2,7 +2,6 @@ package ui
 
 import (
 	"io"
-	"os"
 	"strings"
 
 	"github.com/dhanush0x96c/blueprint/internal/catalog"
@@ -41,9 +40,7 @@ var (
 
 // RenderTemplateList renders grouped template listings to stdout.
 // When showType is true, the TYPE column is displayed in table output.
-func RenderTemplateList(groups []TemplateListGroup, short, showType bool) {
-	w := os.Stdout
-
+func RenderTemplateList(w io.Writer, groups []TemplateListGroup, short, showType bool) {
 	if short {
 		renderShort(w, groups)
 		return

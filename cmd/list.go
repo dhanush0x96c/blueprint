@@ -22,7 +22,7 @@ func NewListCmd(appCtx *app.Context) *cobra.Command {
 		Short: "List available templates",
 		Long:  "List available templates, optionally filtered by type, source, and tags.",
 		Args:  cobra.MaximumNArgs(1),
-		RunE: func(_ *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) error {
 			var filterType template.Type
 			showType := len(args) == 0
 			if !showType {
@@ -63,7 +63,7 @@ func NewListCmd(appCtx *app.Context) *cobra.Command {
 				})
 			}
 
-			ui.RenderTemplateList(uiGroups, quiet, showType)
+			ui.RenderTemplateList(cmd.OutOrStdout(), uiGroups, quiet, showType)
 			return nil
 		},
 	}

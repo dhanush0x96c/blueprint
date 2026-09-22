@@ -27,7 +27,7 @@ func NewInitCmd(appCtx *app.Context) *cobra.Command {
 		Short: "Initialize a new project",
 		Long:  `Initialize a new project from a template.`,
 		Args:  cobra.RangeArgs(1, 2),
-		RunE: func(_ *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) error {
 			templateName := args[0]
 
 			var outputDir string
@@ -62,7 +62,7 @@ func NewInitCmd(appCtx *app.Context) *cobra.Command {
 				return fmt.Errorf("init template %q: %w", templateName, err)
 			}
 
-			ui.RenderResult(result)
+			ui.RenderResult(cmd.OutOrStdout(), result)
 
 			return nil
 		},
