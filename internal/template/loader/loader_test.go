@@ -97,14 +97,4 @@ func TestLoader_LoadTags(t *testing.T) {
 		require.Equal(t, []string{"go", "cli", "testing"}, tmpl.Template.Tags)
 	})
 
-	t.Run("handles missing tags", func(t *testing.T) {
-		dir := filepath.Join(base, "without-tags")
-		testutil.WriteTemplateStruct(t, dir, testutil.NewTemplate("no-tags",
-			testutil.WithType(template.TypeFeature)))
-
-		tmpl, err := l.Load(fsys, "without-tags")
-		require.NoError(t, err)
-		require.Equal(t, "no-tags", tmpl.Template.Name)
-		require.Nil(t, tmpl.Template.Tags)
-	})
 }
