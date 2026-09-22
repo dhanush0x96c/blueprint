@@ -5,7 +5,6 @@ import (
 	"io/fs"
 
 	"github.com/dhanush0x96c/blueprint/internal/template"
-	"github.com/dhanush0x96c/blueprint/internal/template/loader"
 )
 
 // FakeResolver is a test fake for template resolution.
@@ -31,7 +30,7 @@ type FakeLoader struct {
 }
 
 // Load loads a template from the faked templates map.
-func (f *FakeLoader) Load(fsys fs.FS, pth string) (*loader.LoadedTemplate, error) {
+func (f *FakeLoader) Load(fsys fs.FS, pth string) (*template.LoadedTemplate, error) {
 	if f.Err != nil {
 		return nil, f.Err
 	}
@@ -41,7 +40,7 @@ func (f *FakeLoader) Load(fsys fs.FS, pth string) (*loader.LoadedTemplate, error
 		return nil, errors.New("template not found")
 	}
 
-	return &loader.LoadedTemplate{
+	return &template.LoadedTemplate{
 		Template: tmpl,
 		FS:       fsys,
 		Path:     pth,

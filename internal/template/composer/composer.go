@@ -7,7 +7,6 @@ import (
 	"slices"
 
 	"github.com/dhanush0x96c/blueprint/internal/template"
-	"github.com/dhanush0x96c/blueprint/internal/template/loader"
 )
 
 // Resolver resolves a template reference.
@@ -17,7 +16,7 @@ type Resolver interface {
 
 // Loader handles loading templates from the filesystem.
 type Loader interface {
-	Load(fsys fs.FS, pth string) (*loader.LoadedTemplate, error)
+	Load(fsys fs.FS, pth string) (*template.LoadedTemplate, error)
 }
 
 // Composer handles building the Node tree from a root Template.
@@ -36,13 +35,13 @@ func NewComposer(resolver Resolver, loader Loader) *Composer {
 
 // Compose resolves all includes for a template recursively and builds a Node tree.
 // It calls confirm for all includes of a template to decide which ones should be loaded.
-func (c *Composer) Compose(loaded *loader.LoadedTemplate, confirm template.ConfirmIncludes) (*template.Node, error) {
+func (c *Composer) Compose(loaded *template.LoadedTemplate, confirm template.ConfirmIncludes) (*template.Node, error) {
 	return c.doCompose(loaded, []string{loaded.Template.Name}, confirm, "0")
 }
 
 // doCompose is the internal recursive composition function that tracks the stack
 // to detect circular dependencies and builds the Node tree.
-func (c *Composer) doCompose(loaded *loader.LoadedTemplate, stack []string, confirm template.ConfirmIncludes, id string) (*template.Node, error) {
+func (c *Composer) doCompose(loaded *template.LoadedTemplate, stack []string, confirm template.ConfirmIncludes, id string) (*template.Node, error) {
 	node := &template.Node{
 		ID:       id,
 		Template: loaded.Template,

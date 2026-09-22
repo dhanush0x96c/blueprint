@@ -49,6 +49,13 @@ type Template struct {
 	PostInit    []PostInit `yaml:"post_init,omitempty" validate:"dive"`
 }
 
+// LoadedTemplate represents a template along with its source information.
+type LoadedTemplate struct {
+	Template *Template
+	FS       fs.FS
+	Path     string
+}
+
 // Metadata represents a subset of Template containing only identification and description fields.
 type Metadata struct {
 	Name        string   `yaml:"name" validate:"required"`

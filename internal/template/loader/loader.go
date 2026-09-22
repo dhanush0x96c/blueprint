@@ -16,13 +16,6 @@ const (
 	FileName = "template.yaml"
 )
 
-// LoadedTemplate represents a template along with its source information
-type LoadedTemplate struct {
-	Template *template.Template
-	FS       fs.FS
-	Path     string
-}
-
 // Loader handles loading templates from the filesystem
 type Loader struct {
 	validate *validator.Validator
@@ -41,7 +34,7 @@ func NewLoader() *Loader {
 // containing one. In the latter case, "<dir>/template.yaml" is used.
 //
 // The loaded template is validated.
-func (l *Loader) Load(fsys fs.FS, pth string) (*LoadedTemplate, error) {
+func (l *Loader) Load(fsys fs.FS, pth string) (*template.LoadedTemplate, error) {
 	templatePath := resolveTemplatePath(pth)
 
 	data, err := fs.ReadFile(fsys, templatePath)
@@ -58,7 +51,7 @@ func (l *Loader) Load(fsys fs.FS, pth string) (*LoadedTemplate, error) {
 		return nil, fmt.Errorf("template validation failed: %w", err)
 	}
 
-	return &LoadedTemplate{
+	return &template.LoadedTemplate{
 		Template: &tmpl,
 		FS:       fsys,
 		Path:     path.Dir(templatePath),

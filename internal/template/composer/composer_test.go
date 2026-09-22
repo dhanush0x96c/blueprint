@@ -6,7 +6,6 @@ import (
 
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/template/composer"
-	"github.com/dhanush0x96c/blueprint/internal/template/loader"
 	"github.com/dhanush0x96c/blueprint/internal/testutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -24,7 +23,7 @@ func TestCompose(t *testing.T) {
 			testutil.WithVariable(template.Variable{Name: "project_name"}),
 		)
 
-		loaded := &loader.LoadedTemplate{
+		loaded := &template.LoadedTemplate{
 			Template: tmpl,
 			FS:       nil,
 			Path:     "base",
@@ -65,7 +64,7 @@ func TestCompose(t *testing.T) {
 
 		c := composer.NewComposer(resolver, l)
 
-		loaded := &loader.LoadedTemplate{
+		loaded := &template.LoadedTemplate{
 			Template: base,
 			FS:       nil,
 			Path:     "base",
@@ -102,7 +101,7 @@ func TestCompose(t *testing.T) {
 
 		c := composer.NewComposer(resolver, l)
 
-		loaded := &loader.LoadedTemplate{
+		loaded := &template.LoadedTemplate{
 			Template: a,
 			FS:       nil,
 			Path:     "a",
@@ -137,7 +136,7 @@ func TestCompose(t *testing.T) {
 
 		c := composer.NewComposer(resolver, l)
 
-		loaded := &loader.LoadedTemplate{
+		loaded := &template.LoadedTemplate{
 			Template: base,
 			FS:       nil,
 			Path:     "base",
@@ -193,7 +192,7 @@ func TestCompose(t *testing.T) {
 
 		c := composer.NewComposer(resolver, l)
 
-		loaded := &loader.LoadedTemplate{
+		loaded := &template.LoadedTemplate{
 			Template: root,
 			FS:       nil,
 			Path:     "root",

@@ -38,7 +38,7 @@ func NewEngine(resolver composer.Resolver) *Engine {
 }
 
 // LoadTemplate loads a template from the given reference
-func (e *Engine) LoadTemplate(ref template.Ref) (*loader.LoadedTemplate, error) {
+func (e *Engine) LoadTemplate(ref template.Ref) (*template.LoadedTemplate, error) {
 	resolved, err := e.resolver.Resolve(ref)
 	if err != nil {
 		return nil, err
@@ -47,13 +47,13 @@ func (e *Engine) LoadTemplate(ref template.Ref) (*loader.LoadedTemplate, error) 
 }
 
 // LoadTemplateByPath loads a template from a specific path on a filesystem
-func (e *Engine) LoadTemplateByPath(fsys fs.FS, path string) (*loader.LoadedTemplate, error) {
+func (e *Engine) LoadTemplateByPath(fsys fs.FS, path string) (*template.LoadedTemplate, error) {
 	return e.loader.Load(fsys, path)
 }
 
 // Compose resolves all includes for a template recursively and builds a Node tree.
 // It calls confirm for all includes of a template to decide which ones should be loaded.
-func (e *Engine) Compose(loaded *loader.LoadedTemplate, confirm template.ConfirmIncludes) (*template.Node, error) {
+func (e *Engine) Compose(loaded *template.LoadedTemplate, confirm template.ConfirmIncludes) (*template.Node, error) {
 	return e.composer.Compose(loaded, confirm)
 }
 
