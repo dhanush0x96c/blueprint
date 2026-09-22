@@ -19,8 +19,18 @@ func TestLoader_Load(t *testing.T) {
 
 	t.Run("load from relative directory", func(t *testing.T) {
 		dir := filepath.Join(base, "projects", "go-cli")
-		testutil.WriteTemplateStruct(t, dir, testutil.NewTemplate("go-cli",
-			testutil.WithVariable(template.Variable{Name: "app", Role: template.RoleProjectName, Prompt: "?", Type: template.VariableTypeString})))
+		testutil.WriteTemplateStruct(
+			t,
+			dir,
+			testutil.NewTemplate("go-cli",
+				testutil.WithVariable(template.Variable{
+					Name:   "app",
+					Role:   template.RoleProjectName,
+					Prompt: "?",
+					Type:   template.VariableTypeString,
+				}),
+			),
+		)
 
 		tmpl, err := l.Load(fsys, "projects/go-cli")
 		require.NoError(t, err)
@@ -29,8 +39,18 @@ func TestLoader_Load(t *testing.T) {
 
 	t.Run("load from template.yaml path", func(t *testing.T) {
 		dir := filepath.Join(base, "direct")
-		testutil.WriteTemplateStruct(t, dir, testutil.NewTemplate("go-cli",
-			testutil.WithVariable(template.Variable{Name: "app", Role: template.RoleProjectName, Prompt: "?", Type: template.VariableTypeString})))
+		testutil.WriteTemplateStruct(
+			t,
+			dir,
+			testutil.NewTemplate("go-cli",
+				testutil.WithVariable(template.Variable{
+					Name:   "app",
+					Role:   template.RoleProjectName,
+					Prompt: "?",
+					Type:   template.VariableTypeString,
+				}),
+			),
+		)
 
 		path := filepath.Join("direct", loader.FileName)
 		tmpl, err := l.Load(fsys, path)
@@ -56,9 +76,19 @@ func TestLoader_LoadTags(t *testing.T) {
 
 	t.Run("loads tags when present", func(t *testing.T) {
 		dir := filepath.Join(base, "with-tags")
-		testutil.WriteTemplateStruct(t, dir, testutil.NewTemplate("tagged-template",
-			testutil.WithVariable(template.Variable{Name: "app", Role: template.RoleProjectName, Prompt: "?", Type: template.VariableTypeString}),
-			testutil.WithTags("go", "cli", "testing")))
+		testutil.WriteTemplateStruct(
+			t,
+			dir,
+			testutil.NewTemplate("tagged-template",
+				testutil.WithVariable(template.Variable{
+					Name:   "app",
+					Role:   template.RoleProjectName,
+					Prompt: "?",
+					Type:   template.VariableTypeString,
+				}),
+				testutil.WithTags("go", "cli", "testing"),
+			),
+		)
 
 		tmpl, err := l.Load(fsys, "with-tags")
 		require.NoError(t, err)

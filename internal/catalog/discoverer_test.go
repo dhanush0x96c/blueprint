@@ -19,16 +19,39 @@ func TestDiscoverer_Discover(t *testing.T) {
 		Filesystem: os.DirFS(base),
 	})
 
-	testutil.WriteTemplateStruct(t, filepath.Join(base, "projects", "go-cli"), testutil.NewTemplate("go-cli",
-		testutil.WithVariable(template.Variable{Name: "app", Role: template.RoleProjectName, Prompt: "?", Type: template.VariableTypeString})))
-	testutil.WriteTemplateStruct(t, filepath.Join(base, "projects", "go-api"), testutil.NewTemplate("go-api",
-		testutil.WithVariable(template.Variable{Name: "app", Role: template.RoleProjectName, Prompt: "?", Type: template.VariableTypeString}),
-		testutil.WithTags("go", "api")))
-	testutil.WriteTemplateStruct(t, filepath.Join(base, "features", "testing"), testutil.NewTemplate("testing",
-		testutil.WithType(template.TypeFeature)))
-	testutil.WriteTemplateStruct(t, filepath.Join(base, "features", "auth"), testutil.NewTemplate("auth",
-		testutil.WithType(template.TypeFeature),
-		testutil.WithTags("auth", "security")))
+	testutil.WriteTemplateStruct(
+		t,
+		filepath.Join(base, "projects", "go-cli"),
+		testutil.NewTemplate("go-cli",
+			testutil.WithVariable(template.Variable{
+				Name:   "app",
+				Role:   template.RoleProjectName,
+				Prompt: "?",
+				Type:   template.VariableTypeString,
+			}),
+		),
+	)
+	testutil.WriteTemplateStruct(
+		t,
+		filepath.Join(base, "projects", "go-api"),
+		testutil.NewTemplate("go-api",
+			testutil.WithVariable(template.Variable{Name: "app", Role: template.RoleProjectName, Prompt: "?", Type: template.VariableTypeString}),
+			testutil.WithTags("go", "api"),
+		),
+	)
+	testutil.WriteTemplateStruct(
+		t,
+		filepath.Join(base, "features", "testing"),
+		testutil.NewTemplate("testing", testutil.WithType(template.TypeFeature)),
+	)
+	testutil.WriteTemplateStruct(
+		t,
+		filepath.Join(base, "features", "auth"),
+		testutil.NewTemplate("auth",
+			testutil.WithType(template.TypeFeature),
+			testutil.WithTags("auth", "security"),
+		),
+	)
 
 	t.Run("discovers all templates without options", func(t *testing.T) {
 		results, err := d.Discover()
@@ -89,20 +112,53 @@ func TestMultiSourceDiscoverer_Discover(t *testing.T) {
 	userBase := t.TempDir()
 	builtinBase := t.TempDir()
 
-	testutil.WriteTemplateStruct(t, filepath.Join(userBase, "projects", "my-cli"), testutil.NewTemplate("my-cli",
-		testutil.WithVariable(template.Variable{Name: "app", Role: template.RoleProjectName, Prompt: "?", Type: template.VariableTypeString})))
-	testutil.WriteTemplateStruct(t, filepath.Join(userBase, "features", "custom-auth"), testutil.NewTemplate("custom-auth",
-		testutil.WithType(template.TypeFeature),
-		testutil.WithTags("auth")))
+	testutil.WriteTemplateStruct(
+		t,
+		filepath.Join(userBase, "projects", "my-cli"),
+		testutil.NewTemplate("my-cli",
+			testutil.WithVariable(template.Variable{
+				Name:   "app",
+				Role:   template.RoleProjectName,
+				Prompt: "?",
+				Type:   template.VariableTypeString,
+			}),
+		),
+	)
+	testutil.WriteTemplateStruct(
+		t,
+		filepath.Join(userBase, "features", "custom-auth"),
+		testutil.NewTemplate("custom-auth",
+			testutil.WithType(template.TypeFeature),
+			testutil.WithTags("auth"),
+		),
+	)
 
-	testutil.WriteTemplateStruct(t, filepath.Join(builtinBase, "components", "readme"), testutil.NewTemplate("readme",
-		testutil.WithType(template.TypeComponent)))
-	testutil.WriteTemplateStruct(t, filepath.Join(builtinBase, "projects", "go-api"), testutil.NewTemplate("go-api",
-		testutil.WithVariable(template.Variable{Name: "app", Role: template.RoleProjectName, Prompt: "?", Type: template.VariableTypeString}),
-		testutil.WithTags("go", "api")))
-	testutil.WriteTemplateStruct(t, filepath.Join(builtinBase, "features", "docker"), testutil.NewTemplate("docker",
-		testutil.WithType(template.TypeFeature),
-		testutil.WithTags("devops")))
+	testutil.WriteTemplateStruct(
+		t,
+		filepath.Join(builtinBase, "components", "readme"),
+		testutil.NewTemplate("readme", testutil.WithType(template.TypeComponent)),
+	)
+	testutil.WriteTemplateStruct(
+		t,
+		filepath.Join(builtinBase, "projects", "go-api"),
+		testutil.NewTemplate("go-api",
+			testutil.WithVariable(template.Variable{
+				Name:   "app",
+				Role:   template.RoleProjectName,
+				Prompt: "?",
+				Type:   template.VariableTypeString,
+			}),
+			testutil.WithTags("go", "api"),
+		),
+	)
+	testutil.WriteTemplateStruct(
+		t,
+		filepath.Join(builtinBase, "features", "docker"),
+		testutil.NewTemplate("docker",
+			testutil.WithType(template.TypeFeature),
+			testutil.WithTags("devops"),
+		),
+	)
 
 	userSource := source.Source{Type: source.SourceTypeUser, Filesystem: os.DirFS(userBase)}
 	builtinSource := source.Source{Type: source.SourceTypeBuiltin, Filesystem: os.DirFS(builtinBase)}

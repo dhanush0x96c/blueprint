@@ -18,8 +18,18 @@ func TestFSResolver_Resolve(t *testing.T) {
 	fsys := os.DirFS(base)
 	src := catalog.Source{Type: catalog.SourceTypeUser, Filesystem: fsys}
 
-	testutil.WriteTemplateStruct(t, filepath.Join(base, "projects", "go-cli"), testutil.NewTemplate("go-cli",
-		testutil.WithVariable(template.Variable{Name: "app", Role: template.RoleProjectName, Prompt: "?", Type: template.VariableTypeString})))
+	testutil.WriteTemplateStruct(
+		t,
+		filepath.Join(base, "projects", "go-cli"),
+		testutil.NewTemplate("go-cli",
+			testutil.WithVariable(template.Variable{
+				Name:   "app",
+				Role:   template.RoleProjectName,
+				Prompt: "?",
+				Type:   template.VariableTypeString,
+			}),
+		),
+	)
 
 	brokenDir := filepath.Join(base, "broken")
 	require.NoError(t, os.MkdirAll(brokenDir, 0o755))

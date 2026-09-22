@@ -18,9 +18,11 @@ func TestCompose(t *testing.T) {
 		resolver := &testutil.FakeResolver{}
 		c := composer.NewComposer(resolver, l)
 
-		tmpl := testutil.NewTemplate("base",
+		tmpl := testutil.NewTemplate(
+			"base",
 			testutil.WithTags("backend", "api"),
-			testutil.WithVariable(template.Variable{Name: "project_name"}))
+			testutil.WithVariable(template.Variable{Name: "project_name"}),
+		)
 
 		loaded := &loader.LoadedTemplate{
 			Template: tmpl,
@@ -38,13 +40,17 @@ func TestCompose(t *testing.T) {
 	})
 
 	t.Run("with includes builds tree", func(t *testing.T) {
-		base := testutil.NewTemplate("base",
+		base := testutil.NewTemplate(
+			"base",
 			testutil.WithInclude(template.Include{Name: "logging", EnabledByDefault: true}),
-			testutil.WithVariable(template.Variable{Name: "project_name"}))
+			testutil.WithVariable(template.Variable{Name: "project_name"}),
+		)
 
-		logging := testutil.NewTemplate("logging",
+		logging := testutil.NewTemplate(
+			"logging",
 			testutil.WithVariable(template.Variable{Name: "log_level"}),
-			testutil.WithFile(template.File{Dest: "logger.go"}))
+			testutil.WithFile(template.File{Dest: "logger.go"}),
+		)
 
 		templates := map[string]*template.Template{
 			"logging": logging,
