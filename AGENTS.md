@@ -55,7 +55,8 @@ just snapshot                    # test goreleaser release locally
 
 ## Version Control
 
-This is a `jj` repo — always use `jj` commands instead of `git` for version control.
+- Use version-control commands only when the user explicitly asks for version-control work.
+- This is a `jj` repo, so use `jj` commands instead of `git` when requested.
 
 ## Dependency Management & Nix
 
