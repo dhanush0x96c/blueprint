@@ -14,8 +14,13 @@ func (l *Loader) applyDefaults(cfg *Config) error {
 		return fmt.Errorf("resolve user config directory: %w", err)
 	}
 	templatesDir := filepath.Join(configDir, "blueprint", "templates")
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		return fmt.Errorf("resolve user cache directory: %w", err)
+	}
 
 	cfg.TemplatesDir = templatesDir
+	cfg.CacheDir = filepath.Join(cacheDir, "blueprint")
 
 	return nil
 }
@@ -53,6 +58,9 @@ func (l *Loader) applyConfigFile(cfg *Config) error {
 func (l *Loader) applyEnv(cfg *Config) error {
 	if val, ok := os.LookupEnv(l.envKey("TEMPLATES_DIR")); ok && val != "" {
 		cfg.TemplatesDir = val
+	}
+	if val, ok := os.LookupEnv(l.envKey("CACHE_DIR")); ok && val != "" {
+		cfg.CacheDir = val
 	}
 
 	return nil

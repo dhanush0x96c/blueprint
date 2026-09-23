@@ -2,9 +2,6 @@
 package app
 
 import (
-	"os"
-
-	"github.com/dhanush0x96c/blueprint/internal/builtin/templates"
 	"github.com/dhanush0x96c/blueprint/internal/catalog"
 	"github.com/dhanush0x96c/blueprint/internal/config"
 	"github.com/dhanush0x96c/blueprint/internal/resolver"
@@ -26,29 +23,22 @@ type Options struct {
 
 // NewContext creates a new application context.
 func NewContext(cfg *config.Config, opts Options) *Context {
-	localFS := os.DirFS(cfg.TemplatesDir)
-	builtinFS := templates.Templates
-
-	sources := []catalog.Source{
-		{
-			Type:       catalog.SourceTypeUser,
-			Filesystem: localFS,
-		},
-		{
-			Type:       catalog.SourceTypeBuiltin,
-			Filesystem: builtinFS,
-		},
-	}
-
-	resolvers := make([]resolver.Resolver, 0, len(sources))
-	for _, src := range sources {
-		resolvers = append(resolvers, resolver.NewFSResolver(src))
-	}
+	userSource := catalog.NewUserSource(cfg.TemplatesDir)
+	downloadedSource := catalog.NewDownloadedSource(cfg.CacheDir)
+	builtinSource := catalog.NewBuiltinSource()
 
 	return &Context{
-		Config:     cfg,
-		Discoverer: catalog.NewMultiSourceDiscoverer(sources...),
-		Resolver:   resolver.NewChainResolver(resolvers...),
-		Options:    opts,
+		Config: cfg,
+		Discoverer: catalog.NewMultiSourceDiscoverer(
+			userSource,
+			downloadedSource,
+			builtinSource,
+		),
+		Resolver: resolver.NewChainResolver(
+			resolver.NewRemoteResolver(cfg.CacheDir),
+			resolver.NewFSResolver(userSource),
+			resolver.NewFSResolver(builtinSource),
+		),
+		Options: opts,
 	}
 }
