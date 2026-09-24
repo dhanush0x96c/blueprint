@@ -12,9 +12,8 @@ type TemplateOption func(*template.Template)
 // NewTemplate creates a new template.Template with the given name and options.
 func NewTemplate(name string, opts ...TemplateOption) *template.Template {
 	tmpl := &template.Template{
-		Name:    name,
-		Type:    template.TypeProject,
-		Version: "1.0.0",
+		Name: name,
+		Type: template.TypeProject,
 	}
 	for _, opt := range opts {
 		opt(tmpl)
@@ -26,13 +25,6 @@ func NewTemplate(name string, opts ...TemplateOption) *template.Template {
 func WithType(t template.Type) TemplateOption {
 	return func(tmpl *template.Template) {
 		tmpl.Type = t
-	}
-}
-
-// WithVersion sets the template version.
-func WithVersion(v string) TemplateOption {
-	return func(tmpl *template.Template) {
-		tmpl.Version = v
 	}
 }
 

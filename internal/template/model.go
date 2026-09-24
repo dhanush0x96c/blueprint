@@ -40,7 +40,6 @@ const (
 type Template struct {
 	Name        string     `yaml:"name" validate:"required"`
 	Type        Type       `yaml:"type" validate:"required,oneof=project feature component"`
-	Version     string     `yaml:"version" validate:"required"`
 	Description string     `yaml:"description"`
 	Tags        []string   `yaml:"tags,omitempty"`
 	Variables   []Variable `yaml:"variables,omitempty" validate:"dive"`
@@ -60,7 +59,6 @@ type LoadedTemplate struct {
 type Metadata struct {
 	Name        string   `yaml:"name" validate:"required"`
 	Type        Type     `yaml:"type" validate:"required,oneof=project feature component"`
-	Version     string   `yaml:"version" validate:"required"`
 	Description string   `yaml:"description"`
 	Tags        []string `yaml:"tags,omitempty"`
 }

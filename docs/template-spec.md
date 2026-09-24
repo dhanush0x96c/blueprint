@@ -15,9 +15,8 @@ Projects, features, and components share the exact same structure and are proces
 - [2. Top-Level Fields](#2-top-level-fields)
   - [2.1 `name`](#21-name)
   - [2.2 `type`](#22-type)
-  - [2.3 `version`](#23-version)
-  - [2.4 `description`](#24-description)
-  - [2.5 `tags`](#25-tags)
+  - [2.3 `description`](#23-description)
+  - [2.4 `tags`](#24-tags)
 - [3. Variables](#3-variables)
   - [3.1 Variable Fields](#31-variable-fields)
   - [3.2 Roles](#32-roles)
@@ -62,7 +61,6 @@ Every `template.yaml` MUST define the following fields:
 ```yaml
 name: go-cli
 type: project|feature|component
-version: 1.0.0
 description: "Short human-readable description"
 tags: ["web", "api", "cli"] # optional
 ```
@@ -85,16 +83,11 @@ Allowed values:
 
 All types are processed identically by the engine.
 
-### 2.3 `version`
-
-- Semantic version string.
-- Used for template registry and compatibility in the future.
-
-### 2.4 `description`
+### 2.3 `description`
 
 - Short explanation displayed in `blueprint list` and `blueprint search`.
 
-### 2.5 `tags`
+### 2.4 `tags`
 
 - **Optional** list of tags for categorization and filtering.
 - Lowercase, kebab-case recommended.
@@ -286,7 +279,7 @@ Post-init commands from composed templates are collected in resolution order and
 
 A valid template MUST satisfy:
 
-- Required top-level fields present (`name`, `type`, `version`).
+- Required top-level fields present (`name`, `type`).
 - `type` is one of `project`, `feature`, `component`.
 - `project` templates MUST have exactly one `project_name` role variable.
 - Features and components MUST NOT include project templates.

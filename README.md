@@ -65,7 +65,6 @@ Create your own templates in `~/.config/blueprint/templates/`. A template is a d
 ```yaml
 name: my-template
 type: project
-version: 0.1.0
 
 variables:
   - name: app_name

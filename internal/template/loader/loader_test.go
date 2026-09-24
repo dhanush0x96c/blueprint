@@ -61,7 +61,7 @@ func TestLoader_Load(t *testing.T) {
 	t.Run("invalid template fails validation", func(t *testing.T) {
 		templateName := "invalid"
 		dir := filepath.Join(base, templateName)
-		// Version is required but missing here
+		// Project template requires project_name variable but missing here
 		testutil.WriteTemplateStruct(t, dir, &template.Template{Name: "invalid", Type: template.TypeProject})
 
 		_, err := l.Load(fsys, templateName)

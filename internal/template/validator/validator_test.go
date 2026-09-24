@@ -35,10 +35,9 @@ func TestValidator_Validate(t *testing.T) {
 		{
 			name: "missing required fields fails",
 			tmpl: testutil.NewTemplate("",
-				testutil.WithType(template.TypeProject),
-				testutil.WithVersion("")),
+				testutil.WithType(template.TypeProject)),
 			wantErr:     true,
-			errContains: []string{"Name", "Version"},
+			errContains: []string{"Name"},
 		},
 		{
 			name: "invalid type fails",
@@ -614,7 +613,6 @@ func TestValidator_Validate_DefaultTypes(t *testing.T) {
 			tmpl := &template.Template{
 				Name:      "typed",
 				Type:      template.TypeProject,
-				Version:   "1.0.0",
 				Variables: tc.variables,
 			}
 
