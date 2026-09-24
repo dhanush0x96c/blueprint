@@ -23,7 +23,7 @@ func (r *FSResolver) Resolve(ref template.Ref) (*template.ResolvedTemplate, erro
 	results, _ := r.discoverer.Discover()
 
 	for _, res := range results {
-		if res.Metadata != nil && res.Metadata.Name == ref.Name {
+		if res.Metadata != nil && res.Metadata.Name == string(ref) {
 			return &template.ResolvedTemplate{
 				Path: res.Path,
 				FS:   res.FS,
@@ -31,5 +31,5 @@ func (r *FSResolver) Resolve(ref template.Ref) (*template.ResolvedTemplate, erro
 		}
 	}
 
-	return nil, &template.NotFoundError{Name: ref.Name}
+	return nil, &template.NotFoundError{Ref: string(ref)}
 }

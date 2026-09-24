@@ -47,9 +47,7 @@ func NewInitCmd(appCtx *app.Context) *cobra.Command {
 
 			scaffolder := scaffold.NewScaffolder(appCtx.Resolver)
 			result, err := scaffolder.Scaffold(scaffold.Options{
-				TemplateRef: template.Ref{
-					Name: templateName,
-				},
+				TemplateRef:     template.Ref(templateName),
 				OutputDir:       outputDir,
 				Variables:       vars,
 				EnabledIncludes: enabledIncludes,

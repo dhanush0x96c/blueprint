@@ -60,25 +60,23 @@ func (c *Composer) doCompose(loaded *template.LoadedTemplate, stack []string, co
 	}
 
 	for i, inc := range enabledIncludes {
-		if slices.Contains(stack, inc.Name) {
-			return nil, fmt.Errorf("circular dependency detected: %v -> %s", stack, inc.Name)
+		if slices.Contains(stack, inc.Ref) {
+			return nil, fmt.Errorf("circular dependency detected: %v -> %s", stack, inc.Ref)
 		}
 
-		ref := template.Ref{
-			Name: inc.Name,
-		}
+		ref := template.Ref(inc.Ref)
 
 		resolved, err := c.resolver.Resolve(ref)
 		if err != nil {
-			return nil, fmt.Errorf("failed to resolve included template '%s': %w", inc.Name, err)
+			return nil, fmt.Errorf("failed to resolve included template '%s': %w", inc.Ref, err)
 		}
 
 		includedTmpl, err := c.loader.Load(resolved.FS, resolved.Path)
 		if err != nil {
-			return nil, fmt.Errorf("failed to load included template '%s' from %s: %w", inc.Name, resolved.Path, err)
+			return nil, fmt.Errorf("failed to load included template '%s' from %s: %w", inc.Ref, resolved.Path, err)
 		}
 
-		newStack := append(slices.Clone(stack), inc.Name)
+		newStack := append(slices.Clone(stack), inc.Ref)
 		childID := fmt.Sprintf("%s.%d", id, i)
 		childNode, err := c.doCompose(includedTmpl, newStack, confirm, childID)
 		if err != nil {

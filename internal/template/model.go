@@ -161,7 +161,7 @@ type Variable struct {
 
 // Include represents another template to compose into this one
 type Include struct {
-	Name             string            `yaml:"name" validate:"required"`
+	Ref              string            `yaml:"ref" validate:"required"`
 	EnabledByDefault bool              `yaml:"enabled_by_default"`
 	Mount            string            `yaml:"mount,omitempty"`
 	Inherits         map[string]string `yaml:"inherits,omitempty"`
@@ -203,10 +203,10 @@ func (tc *Context) Merge(other *Context) {
 	}
 }
 
-// Ref represents a reference to a template.
-type Ref struct {
-	Name string
-}
+// Ref is a unique string that identifies a template for resolution.
+// For local/builtin templates this equals the template name.
+// For remote templates this is a full URL or a short-ref like "github:user/repo".
+type Ref string
 
 // ResolvedTemplate represents a resolved template.
 type ResolvedTemplate struct {

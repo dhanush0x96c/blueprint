@@ -13,7 +13,7 @@ Complete command-line reference for Blueprint, the universal project scaffolding
   - [blueprint version](#blueprint-version)
   - [blueprint completion](#blueprint-completion)
 - [Configuration](#configuration)
-- [Template Names](#template-names)
+- [Template References](#template-references)
 - [Examples](#examples)
 
 ---
@@ -43,12 +43,12 @@ These flags are available for all commands:
 Initialize a new project from a template.
 
 ```bash
-blueprint init <template-name> [output-dir] [flags]
+blueprint init <template-ref> [output-dir] [flags]
 ```
 
 **Arguments:**
 
-- `<template-name>` - Template identifier (e.g., `go-cli`, `node-api-express`)
+- `<template-ref>` - Template reference (e.g., `go-cli`, `github:username/repo`, `https://gitlab.com/username/repo`)
 - `[output-dir]` - Output directory (optional, default: derived from project name)
 
 **Flags:**
@@ -75,6 +75,12 @@ Variables can be targeted at different levels using the `--var` flag:
 # Interactive initialization
 blueprint init go-cli
 
+# Remote template via short reference
+blueprint init github:username/repo
+
+# Remote template via full URL
+blueprint init https://gitlab.com/username/repo
+
 # Non-interactive with scoped variables
 blueprint init go-api --yes \
   --var app_name=my-service \
@@ -84,7 +90,7 @@ blueprint init go-api --yes \
 blueprint init python-api-fastapi ./backend
 
 # Force-enable specific features
-blueprint init go-api --include go-database-postgres
+blueprint init go-cli --include go-testing
 
 # Dry run to preview
 blueprint init node-api-express --dry-run
@@ -396,39 +402,20 @@ Blueprint can pull templates from multiple sources:
 
 ---
 
-## Template Names
+## Template References
 
-Templates are referenced using unique identifiers:
+Templates are resolved using unique references (`Ref`). While template names might not be globally unique across all templates, the template reference is unique:
 
-**Projects:**
+- **Local and builtin templates:** The reference is the template name itself (e.g., `go-cli`).
+- **Remote templates:** The reference is either:
+  - A short provider reference: `github:username/repo` or `gitlab:username/repo`
+  - A full Git URL: `https://github.com/username/repo` or `https://gitlab.com/username/repo`
 
-```text
-go-cli
-node-api-express
-python-api-fastapi
-```
+**Reference Resolution:**
 
-**Features:**
-
-```text
-go-testing
-go-database-postgres
-node-linting
-```
-
-**Components:**
-
-```text
-docker
-ci-github-actions
-prometheus
-```
-
-**Name Resolution:**
-
-1. Templates are resolved by their `name` field in `template.yaml`.
-2. Resolution follows the source priority (User → Builtin).
-3. Names must be unique across all sources.
+1. Resolution follows the resolver chain priority (Remote → User → Builtin).
+2. Remote resolver expands short references (`github:` to `https://github.com/` and `gitlab:` to `https://gitlab.com/`).
+3. Local/User and Builtin resolvers match the reference against the template's `name` in `template.yaml`.
 
 ---
 

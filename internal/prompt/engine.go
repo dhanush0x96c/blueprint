@@ -67,9 +67,9 @@ func (e *Engine) PromptIncludes(includes []template.Include) ([]template.Include
 
 	// Pre-select includes that are enabled by default
 	for i, inc := range includes {
-		options[i] = huh.NewOption(inc.Name, inc.Name)
+		options[i] = huh.NewOption(inc.Ref, inc.Ref)
 		if inc.EnabledByDefault {
-			selected = append(selected, inc.Name)
+			selected = append(selected, inc.Ref)
 		}
 	}
 
@@ -94,7 +94,7 @@ func (e *Engine) PromptIncludes(includes []template.Include) ([]template.Include
 
 	enabledIncludes := make([]template.Include, 0, len(selected))
 	for _, inc := range includes {
-		if selectedNames[inc.Name] {
+		if selectedNames[inc.Ref] {
 			enabledIncludes = append(enabledIncludes, inc)
 		}
 	}

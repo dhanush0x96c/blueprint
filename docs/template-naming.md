@@ -58,9 +58,9 @@ python-api-fastapi
 
 ## Template Names vs Paths
 
-Blueprint uses a flat namespace for template resolution. While templates may be organized into directories (e.g., `projects/go-api`, `features/go/testing`), they are referenced in the CLI and in `includes` by their **name** (the `name` field in `template.yaml`), not their filesystem path.
+Blueprint uses a flat namespace for template resolution. While templates may be organized into directories (e.g., `projects/go-api`, `features/go/testing`), local and builtin templates are referenced in the CLI and in `includes` by their **reference** (for local and builtin templates, this is the template name from `template.yaml`), not their filesystem path. Remote templates are referenced by their short reference (e.g., `github:username/repo`) or full Git URL.
 
-**Names MUST be unique across all sources.**
+**References MUST be unique across all sources.**
 
 ---
 

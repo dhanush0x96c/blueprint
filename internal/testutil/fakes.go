@@ -14,11 +14,11 @@ type FakeResolver struct {
 
 // Resolve resolves a template reference against the faked templates.
 func (f *FakeResolver) Resolve(ref template.Ref) (*template.ResolvedTemplate, error) {
-	if _, ok := f.Templates[ref.Name]; !ok {
+	if _, ok := f.Templates[string(ref)]; !ok {
 		return nil, errors.New("template not found")
 	}
 	return &template.ResolvedTemplate{
-		Path: ref.Name,
+		Path: string(ref),
 		FS:   nil,
 	}, nil
 }

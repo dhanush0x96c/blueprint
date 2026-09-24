@@ -47,7 +47,7 @@ func TestCompose(t *testing.T) {
 
 	t.Run("with includes builds tree", func(t *testing.T) {
 		inc := template.Include{
-			Name:             "logging",
+			Ref:              "logging",
 			EnabledByDefault: true,
 			Mount:            "internal/logging",
 			Inherits: map[string]string{
@@ -102,12 +102,12 @@ func TestCompose(t *testing.T) {
 	t.Run("circular dependency detected", func(t *testing.T) {
 		a := testutil.NewTemplate(
 			"a",
-			testutil.WithInclude(template.Include{Name: "b", EnabledByDefault: true}),
+			testutil.WithInclude(template.Include{Ref: "b", EnabledByDefault: true}),
 		)
 
 		b := testutil.NewTemplate(
 			"b",
-			testutil.WithInclude(template.Include{Name: "a", EnabledByDefault: true}),
+			testutil.WithInclude(template.Include{Ref: "a", EnabledByDefault: true}),
 		)
 
 		templates := map[string]*template.Template{
@@ -138,8 +138,8 @@ func TestCompose(t *testing.T) {
 	t.Run("optional includes confirm called", func(t *testing.T) {
 		base := testutil.NewTemplate(
 			"base",
-			testutil.WithInclude(template.Include{Name: "logging", EnabledByDefault: false}),
-			testutil.WithInclude(template.Include{Name: "metrics", EnabledByDefault: false}),
+			testutil.WithInclude(template.Include{Ref: "logging", EnabledByDefault: false}),
+			testutil.WithInclude(template.Include{Ref: "metrics", EnabledByDefault: false}),
 		)
 
 		logging := testutil.NewTemplate(
@@ -172,7 +172,7 @@ func TestCompose(t *testing.T) {
 		confirm := func(includes []template.Include) ([]template.Include, error) {
 			var enabled []template.Include
 			for _, inc := range includes {
-				if inc.Name == "logging" {
+				if inc.Ref == "logging" {
 					enabled = append(enabled, inc)
 				}
 			}
@@ -190,8 +190,8 @@ func TestCompose(t *testing.T) {
 	t.Run("assigns IDs", func(t *testing.T) {
 		root := testutil.NewTemplate(
 			"root",
-			testutil.WithInclude(template.Include{Name: "child0", EnabledByDefault: true}),
-			testutil.WithInclude(template.Include{Name: "child1", EnabledByDefault: true}),
+			testutil.WithInclude(template.Include{Ref: "child0", EnabledByDefault: true}),
+			testutil.WithInclude(template.Include{Ref: "child1", EnabledByDefault: true}),
 		)
 
 		child0 := testutil.NewTemplate(
@@ -200,8 +200,8 @@ func TestCompose(t *testing.T) {
 
 		child1 := testutil.NewTemplate(
 			"child1",
-			testutil.WithInclude(template.Include{Name: "grandchild0", EnabledByDefault: true}),
-			testutil.WithInclude(template.Include{Name: "grandchild1", EnabledByDefault: true}),
+			testutil.WithInclude(template.Include{Ref: "grandchild0", EnabledByDefault: true}),
+			testutil.WithInclude(template.Include{Ref: "grandchild1", EnabledByDefault: true}),
 		)
 
 		grandchild0 := testutil.NewTemplate(

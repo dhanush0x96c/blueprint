@@ -157,7 +157,7 @@ Templates may include other templates.
 
 ```yaml
 includes:
-  - name: go-testing
+  - ref: go-testing
     enabled_by_default: true
 ```
 
@@ -165,7 +165,7 @@ includes:
 
 | Field                | Required | Description                                                 |
 | -------------------- | -------- | ----------------------------------------------------------- |
-| `name`               | Yes      | Template name                                               |
+| `ref`                | Yes      | Template reference                                          |
 | `enabled_by_default` | No       | Default inclusion state (default: `false`)                  |
 | `mount`              | No       | Subdirectory to place the included template (projects only) |
 | `inherits`           | No       | Mapping of parent variables to child variables              |
@@ -191,7 +191,7 @@ The `inherits` field allows a parent template to pass its variable values to an 
 
 ```yaml
 includes:
-  - name: go-api
+  - ref: go-api
     inherits:
       api_name: project_name # child variable 'api_name' takes value of parent 'project_name'
 ```

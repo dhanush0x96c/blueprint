@@ -118,7 +118,7 @@ func TestNewInitCmd_TemplateNotFound(t *testing.T) {
 
 	var notFound *template.NotFoundError
 	assert.ErrorAs(t, err, &notFound)
-	assert.Equal(t, "nonexistent", notFound.Name)
+	assert.Equal(t, "nonexistent", notFound.Ref)
 	assert.Contains(t, err.Error(), "nonexistent")
 }
 

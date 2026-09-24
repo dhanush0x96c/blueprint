@@ -138,7 +138,7 @@ func (s *Scaffolder) confirmIncludesFromOptions(enabledIncludes map[string]bool)
 		for _, inc := range includes {
 			isEnabled := inc.EnabledByDefault
 			if enabledIncludes != nil {
-				if val, ok := enabledIncludes[inc.Name]; ok {
+				if val, ok := enabledIncludes[inc.Ref]; ok {
 					isEnabled = val
 				}
 			}

@@ -26,9 +26,10 @@ it, and how the major components interact.
   - [4.1 `blueprint init` Lifecycle](#41-blueprint-init-lifecycle)
   - [4.2 `blueprint list` Lifecycle](#42-blueprint-list-lifecycle)
 - [5. Template Resolution](#5-template-resolution)
-  - [5.1 Source Model](#51-source-model)
-  - [5.2 Resolver Interface](#52-resolver-interface)
-  - [5.3 Chain Resolver](#53-chain-resolver)
+  - [5.1 Template Reference (`Ref`)](#51-template-reference-ref)
+  - [5.2 Source Model](#52-source-model)
+  - [5.3 Resolver Interface](#53-resolver-interface)
+  - [5.4 Chain Resolver](#54-chain-resolver)
 - [6. Template Engine](#6-template-engine)
   - [6.1 Loading](#61-loading)
   - [6.2 Tree-based Composition](#62-tree-based-composition)
@@ -207,7 +208,7 @@ Shared test helpers, filesystem fakes, and YAML fixtures reused across package t
 ### 4.1 `blueprint init` Lifecycle
 
 ```text
-1. Resolve template reference (Name → Resolver)
+1. Resolve template reference (Ref → Resolver)
 2. Load root template (YAML parsing + validation)
 3. Compose Tree:
    - Walk includes recursively
@@ -241,27 +242,38 @@ Shared test helpers, filesystem fakes, and YAML fixtures reused across package t
 
 ## 5. Template Resolution
 
-### 5.1 Source Model
+### 5.1 Template Reference (`Ref`)
 
-A `Source` represents a location where templates are locally stored. It pairs a `SourceType` (`builtin` or `user`) with an `io/fs.FS` filesystem:
+A template reference (`type Ref string`) uniquely identifies a template to resolve:
+
+- **Local/Builtin:** The template name (e.g. `go-cli`).
+- **Remote:** A full Git URL (e.g. `https://github.com/username/repo`) or a short provider reference (`github:username/repo` or `gitlab:username/repo`).
+
+### 5.2 Source Model
+
+A `Source` represents a location where templates are locally stored. It pairs a `SourceType` (`builtin`, `user`, or `downloaded`) with an `io/fs.FS` filesystem:
 
 - **User:** Local filesystem directory (`os.DirFS`), defaulting to `~/.config/blueprint/templates` (allows local overrides).
 - **Builtin:** Templates embedded directly in the binary (`embed.FS`).
+- **Downloaded:** Cache directory for cloned remote repositories.
 
-### 5.2 Resolver Interface
+### 5.3 Resolver Interface
 
 ```go
+type Ref string
+
 type Resolver interface {
     Resolve(ref Ref) (*ResolvedTemplate, error)
 }
 ```
 
-### 5.3 Chain Resolver
+### 5.4 Chain Resolver
 
-Templates are resolved by trying sources in sequence:
+Templates are resolved by delegating to a chain of resolvers:
 
-1. **User Source** (allows local overrides)
-2. **Builtin Source** (default templates)
+1. **Remote Resolver:** Expands short references (`github:`, `gitlab:`) and clones remote Git repositories to a cache directory on first use.
+2. **User FS Resolver:** Resolves against `~/.config/blueprint/templates` (allows local overrides).
+3. **Builtin FS Resolver:** Resolves against embedded templates.
 
 ---
 

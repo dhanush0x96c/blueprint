@@ -4,9 +4,9 @@ import "fmt"
 
 // NotFoundError is returned when a template is not found.
 type NotFoundError struct {
-	Name string
+	Ref string
 }
 
 func (e *NotFoundError) Error() string {
-	return fmt.Sprintf("template not found: %s", e.Name)
+	return fmt.Sprintf("template not found: %s", e.Ref)
 }

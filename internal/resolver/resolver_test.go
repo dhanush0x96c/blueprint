@@ -38,18 +38,18 @@ func TestFSResolver_Resolve(t *testing.T) {
 	r := resolver.NewFSResolver(src)
 
 	t.Run("resolves existing template successfully", func(t *testing.T) {
-		res, err := r.Resolve(template.Ref{Name: "go-cli"})
+		res, err := r.Resolve(template.Ref("go-cli"))
 		require.NoError(t, err)
 		assert.Equal(t, "projects/go-cli", res.Path)
 		assert.Equal(t, fsys, res.FS)
 	})
 
 	t.Run("returns NotFoundError for nonexistent template", func(t *testing.T) {
-		_, err := r.Resolve(template.Ref{Name: "missing"})
+		_, err := r.Resolve(template.Ref("missing"))
 		require.Error(t, err)
 		var notFound *template.NotFoundError
 		assert.ErrorAs(t, err, &notFound)
-		assert.Equal(t, "missing", notFound.Name)
+		assert.Equal(t, "missing", notFound.Ref)
 	})
 }
 
@@ -77,21 +77,21 @@ func TestChainResolver_Resolve(t *testing.T) {
 	)
 
 	t.Run("resolves from first source when present in both (precedence)", func(t *testing.T) {
-		res, err := chain.Resolve(template.Ref{Name: "app"})
+		res, err := chain.Resolve(template.Ref("app"))
 		require.NoError(t, err)
 		assert.Equal(t, "projects/app", res.Path)
 		assert.Equal(t, userFS, res.FS)
 	})
 
 	t.Run("resolves from second source when absent from first", func(t *testing.T) {
-		res, err := chain.Resolve(template.Ref{Name: "docker"})
+		res, err := chain.Resolve(template.Ref("docker"))
 		require.NoError(t, err)
 		assert.Equal(t, "features/docker", res.Path)
 		assert.Equal(t, builtinFS, res.FS)
 	})
 
 	t.Run("returns error when absent from all sources", func(t *testing.T) {
-		_, err := chain.Resolve(template.Ref{Name: "unknown"})
+		_, err := chain.Resolve(template.Ref("unknown"))
 		require.Error(t, err)
 		var notFound *template.NotFoundError
 		assert.ErrorAs(t, err, &notFound)
@@ -99,7 +99,7 @@ func TestChainResolver_Resolve(t *testing.T) {
 
 	t.Run("empty chain returns NotFoundError", func(t *testing.T) {
 		emptyChain := resolver.NewChainResolver()
-		_, err := emptyChain.Resolve(template.Ref{Name: "anything"})
+		_, err := emptyChain.Resolve(template.Ref("anything"))
 		require.Error(t, err)
 		var notFound *template.NotFoundError
 		assert.ErrorAs(t, err, &notFound)
@@ -112,7 +112,7 @@ func TestChainResolver_Resolve(t *testing.T) {
 			},
 		}
 		customChain := resolver.NewChainResolver(fake)
-		res, err := customChain.Resolve(template.Ref{Name: "custom"})
+		res, err := customChain.Resolve(template.Ref("custom"))
 		require.NoError(t, err)
 		assert.Equal(t, "custom", res.Path)
 	})

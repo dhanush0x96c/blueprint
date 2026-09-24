@@ -24,7 +24,7 @@ func NewChainResolver(resolvers ...Resolver) *ChainResolver {
 // Resolve resolves a template reference using the chain of resolvers.
 func (c *ChainResolver) Resolve(ref template.Ref) (*template.ResolvedTemplate, error) {
 	if len(c.resolvers) == 0 {
-		return nil, &template.NotFoundError{Name: ref.Name}
+		return nil, &template.NotFoundError{Ref: string(ref)}
 	}
 
 	var errs []error
