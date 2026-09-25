@@ -78,6 +78,9 @@ blueprint init go-cli
 # Remote template via short reference
 blueprint init github:username/repo
 
+# Remote template pinned to a specific tag
+blueprint init github:username/repo@v0.2.9
+
 # Remote template via full URL
 blueprint init https://gitlab.com/username/repo
 
@@ -397,7 +400,7 @@ Blueprint looks for configuration in the following locations (in order):
 Blueprint can pull templates from multiple sources:
 
 - Local filesystem (default)
-- Git repositories (coming soon)
+- Remote Git repositories (GitHub, GitLab, or any Git URL)
 - HTTP endpoints (coming soon)
 
 ---
@@ -410,11 +413,24 @@ Templates are resolved using unique references (`Ref`). While template names mig
 - **Remote templates:** The reference is either:
   - A short provider reference: `github:username/repo` or `gitlab:username/repo`
   - A full Git URL: `https://github.com/username/repo` or `https://gitlab.com/username/repo`
+  - Any supported scheme: `ssh://git@github.com/username/repo`, `git://…`, `file:///path/to/repo`
+
+**Tag pinning:** Append `@<tag>` to any remote ref to pin the clone to a specific Git tag:
+
+```bash
+# Pin to a specific release tag
+blueprint init github:username/repo@v0.2.9
+
+# Pin via full URL
+blueprint init https://github.com/username/repo@v1.0.0
+```
+
+Each `(url, tag)` pair is cached independently, so different tagged versions of the same repository coexist safely in the local cache.
 
 **Reference Resolution:**
 
 1. Resolution follows the resolver chain priority (Remote → User → Builtin).
-2. Remote resolver expands short references (`github:` to `https://github.com/` and `gitlab:` to `https://gitlab.com/`).
+2. Remote resolver strips the `@tag` suffix, then expands short references (`github:` → `https://github.com/`, `gitlab:` → `https://gitlab.com/`).
 3. Local/User and Builtin resolvers match the reference against the template's `name` in `template.yaml`.
 
 ---

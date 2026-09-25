@@ -88,7 +88,10 @@ blueprint/
 │   │   ├── source.go                # Source model (locally stored templates)
 │   │   ├── discoverer.go            # Single-source template discovery
 │   │   └── multi.go                 # Multi-source template discovery
-│   ├── resolver/                    # FS-backed & chain-of-responsibility resolvers
+│   ├── resolver/                    # FS-backed, remote, & chain-of-responsibility resolvers
+│   │   ├── ref.go                   # Ref parsing, provider expansion & URL normalization
+│   │   ├── cache.go                 # repoCache: clone-on-miss & cache key hashing
+│   │   ├── remote.go                # RemoteResolver: thin orchestrator for remote Git repos
 │   │   ├── fs.go                    # FSResolver implementation
 │   │   └── chain.go                 # ChainResolver implementation
 │   ├── template/                    # Core template domain models & interfaces
@@ -140,9 +143,13 @@ Handles template sources and discovery:
 
 ### 3.4 `internal/resolver`
 
-Handles template resolution across sources:
+Handles template resolution across sources. The package is split into focused files:
 
-- **`resolver`:** Template resolution from source filesystems (`FSResolver`) and composite resolution (`ChainResolver`).
+- **`ref.go`:** Parses raw user-facing references — strips the optional `@tag` suffix, expands provider short-refs (`github:`, `gitlab:`), and validates the resulting URL.
+- **`cache.go`:** `repoCache` type — maps a `(url, tag)` pair to a content-addressed cache directory and performs shallow Git clones on first use.
+- **`remote.go`:** `RemoteResolver` — thin orchestrator that calls `normalizeRef` and delegates cache/clone work to `repoCache`.
+- **`fs.go`:** `FSResolver` — resolves templates from a local `fs.FS` source.
+- **`chain.go`:** `ChainResolver` — composite resolver that tries each resolver in priority order (Remote → User → Builtin).
 
 ### 3.5 `internal/template`
 
@@ -244,10 +251,20 @@ Shared test helpers, filesystem fakes, and YAML fixtures reused across package t
 
 ### 5.1 Template Reference (`Ref`)
 
-A template reference (`type Ref string`) uniquely identifies a template to resolve:
+A template reference (`type Ref string`) uniquely identifies a template to resolve. Three forms are supported:
 
 - **Local/Builtin:** The template name (e.g. `go-cli`).
-- **Remote:** A full Git URL (e.g. `https://github.com/username/repo`) or a short provider reference (`github:username/repo` or `gitlab:username/repo`).
+- **Short provider ref:** `github:username/repo` or `gitlab:username/repo` — expanded to `https://github.com/…` or `https://gitlab.com/…` by `expandRef`.
+- **Full Git URL:** Any URL with a supported scheme (`https`, `http`, `ssh`, `git`, `file`), e.g. `https://github.com/username/repo`.
+
+**Tag pinning:** Any remote ref may have an `@tag` suffix to pin the clone to a specific Git tag:
+
+```text
+github:username/repo@v0.2.9
+https://github.com/username/repo@v1.0.0
+```
+
+The tag is stripped from the ref before URL normalization and passed to `git.CloneOptions.ReferenceName`. Each `(url, tag)` pair gets its own cache directory, so multiple tagged versions of the same repo coexist safely.
 
 ### 5.2 Source Model
 
@@ -269,11 +286,11 @@ type Resolver interface {
 
 ### 5.4 Chain Resolver
 
-Templates are resolved by delegating to a chain of resolvers:
+Templates are resolved by delegating to a chain of resolvers in priority order:
 
-1. **Remote Resolver:** Expands short references (`github:`, `gitlab:`) and clones remote Git repositories to a cache directory on first use.
-2. **User FS Resolver:** Resolves against `~/.config/blueprint/templates` (allows local overrides).
-3. **Builtin FS Resolver:** Resolves against embedded templates.
+1. **Remote Resolver (`RemoteResolver`):** Handles any ref that normalizes to a valid Git URL. Expands short-refs (`github:`, `gitlab:`), strips optional `@tag` suffixes, clones the repository into a content-addressed cache directory on first use, and pins to the specified tag when provided.
+2. **User FS Resolver:** Resolves against `~/.config/blueprint/templates` (allows local overrides of builtin templates).
+3. **Builtin FS Resolver:** Resolves against embedded templates compiled into the binary.
 
 ---
 
@@ -324,5 +341,5 @@ Blueprint handles errors systematically across pipeline stages:
 - **Tree over Flat:** Preserving the hierarchy allows for more complex composition and cleaner variable scoping.
 - **Explicit over Implicit:** Variable inheritance must be explicitly defined in the template manifest.
 - **Safe by Default:** Never overwrite existing files unless `--force` is used.
-- **Pluggable Sources:** The resolver architecture allows for future addition of Git or Remote sources.
+- **Pluggable Sources:** The resolver architecture supports local filesystems, embedded templates, and remote Git repositories. New source types can be added by implementing the `Resolver` interface.
 - **Minimal Magic:** Standard Go templates and standard YAML.
