@@ -53,11 +53,6 @@ just snapshot                    # test goreleaser release locally
 
 - **Verification**: Always and only run `just check` to verify changes.
 
-## Version Control
-
-- Use version-control commands only when the user explicitly asks for version-control work.
-- This is a `jj` repo, so use `jj` commands instead of `git` when requested.
-
 ## Dependency Management & Nix
 
 - Whenever Go dependencies change (`go.mod` or `go.sum` modified via `go get` / `go mod tidy`), the `vendorHash` in `flake.nix` **must** be updated.
@@ -73,36 +68,3 @@ just snapshot                    # test goreleaser release locally
 - testify helpers: `require.NoError` / `assert.Equal` etc.
 - Tests use `t.TempDir()` + `os.DirFS` for temp filesystem
 - Shared fakes/helpers/fixtures live in `internal/testutil` (instead of being duplicated per test file)
-
-## Template Format
-
-- Template YAML must be named `template.yaml`
-- Templates discovered by walking directories for `template.yaml` files
-- Git-like `--var scope:key=value` and `--var #nodeID:key=value` syntax
-- Scoping: `--var app_name=myapp` (global), `--var template-name:var=val` (per-template), `--var #0.1:var=val` (per-node)
-- Optional includes selected interactively or via `--include`/`--exclude`
-- `.tmpl` files: rendered via Go text/template, `.tmpl` stripped in output
-- Non-`.tmpl` files: copied as-is
-- Dest paths also processed as templates
-- Builtin template funcs: `toLower`, `toUpper`, `toInt`, `default`, `coalesce`, `joinPath`, etc. (see `renderer.go`)
-
-## Key Behaviors
-
-- `blueprint init <template> [output-dir]` — scaffold a project
-- `--yes` / `-y` for non-interactive mode (CI)
-- `--dry-run` preview without writing (global flag)
-- `--force` / `-f` to overwrite existing files
-- Safe by default: refuses to write to non-empty dir unless `--force`
-- Output dir defaults to the project_name variable value
-- Template types (`project`/`feature`/`component`) are semantic only — all processed identically
-- Project templates MUST have exactly 1 variable with `role: project_name`
-- Features/components cannot include project templates
-- No duplicate features/components at same tree level
-
-## Architecture Notes
-
-- Pipeline: CLI args → Resolve template → Build Node tree (composition) → Collect vars (defaults→CLI→prompts→inheritance) → Render → Write
-- User templates in `~/.config/blueprint/templates` override builtins
-- Version injected at build via ldflags (`-X github.com/dhanush0x96c/blueprint/internal/version.Version=...`)
-- Config file at `~/.config/blueprint/config.yaml` (optional)
-- Test architecture (latest): package tests were moved to external `_test` packages and now share common test infrastructure from `internal/testutil`
