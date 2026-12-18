@@ -18,5 +18,5 @@ func renderInvalidTemplateType(w io.Writer, err *cli.InvalidTemplateTypeError) {
 	write(w, "✗ Invalid template type: %s\n", err.Type)
 	writeln(w, "")
 	writeln(w, "Hint:")
-	writeln(w, "  Valid types are: projects, features, components")
+	writeln(w, "  Valid types are: projects, addons")
 }

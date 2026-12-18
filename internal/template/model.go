@@ -11,9 +11,8 @@ type Type string
 
 // Supported template types.
 const (
-	TypeProject   Type = "project"
-	TypeFeature   Type = "feature"
-	TypeComponent Type = "component"
+	TypeProject Type = "project"
+	TypeAddon   Type = "addon"
 )
 
 // VariableType represents the type of input expected for a variable
@@ -39,7 +38,7 @@ const (
 // Template represents a complete template definition
 type Template struct {
 	Name        string     `yaml:"name" validate:"required"`
-	Type        Type       `yaml:"type" validate:"required,oneof=project feature component"`
+	Type        Type       `yaml:"type" validate:"required,oneof=project addon"`
 	Description string     `yaml:"description"`
 	Tags        []string   `yaml:"tags,omitempty"`
 	Variables   []Variable `yaml:"variables,omitempty" validate:"dive"`
@@ -58,7 +57,7 @@ type LoadedTemplate struct {
 // Metadata represents a subset of Template containing only identification and description fields.
 type Metadata struct {
 	Name        string   `yaml:"name" validate:"required"`
-	Type        Type     `yaml:"type" validate:"required,oneof=project feature component"`
+	Type        Type     `yaml:"type" validate:"required,oneof=project addon"`
 	Description string   `yaml:"description"`
 	Tags        []string `yaml:"tags,omitempty"`
 }

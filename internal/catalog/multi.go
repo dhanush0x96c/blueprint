@@ -102,18 +102,16 @@ func (m *MultiSourceDiscoverer) Discover(opts DiscoverOptions) ([]ResultGroup, e
 	return groups, nil
 }
 
-// sortResults sorts template results by type priority (project -> feature -> component) and then alphabetically by name.
+// sortResults sorts template results by type priority (project -> addon) and then alphabetically by name.
 func sortResults(results []Result) {
 	typePriority := func(t template.Type) int {
 		switch t {
 		case template.TypeProject:
 			return 0
-		case template.TypeFeature:
+		case template.TypeAddon:
 			return 1
-		case template.TypeComponent:
-			return 2
 		default:
-			return 3
+			return 2
 		}
 	}
 

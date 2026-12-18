@@ -277,7 +277,7 @@ func normalizeStringSlice(value any) ([]string, bool) {
 	}
 }
 
-// validateIncludes validates that features and components do not include projects.
+// validateIncludes validates that addons do not include projects.
 func (v *Validator) validateIncludes(node *template.Node) error {
 	if node.Template.Type == template.TypeProject {
 		return v.validateDuplicateSameLevelIncludes(node)
@@ -302,22 +302,18 @@ func (v *Validator) validateIncludes(node *template.Node) error {
 }
 
 func (v *Validator) validateDuplicateSameLevelIncludes(node *template.Node) error {
-	seen := make(map[template.Type]map[string]bool)
+	seen := make(map[string]bool)
 
 	for _, child := range node.Children {
-		if child.Template.Type != template.TypeFeature && child.Template.Type != template.TypeComponent {
+		if child.Template.Type != template.TypeAddon {
 			continue
 		}
 
-		if seen[child.Template.Type] == nil {
-			seen[child.Template.Type] = make(map[string]bool)
+		if seen[child.Template.Name] {
+			return fmt.Errorf("addons cannot be included twice at the same level: duplicate %s %q in %q", child.Template.Type, child.Template.Name, node.Template.Name)
 		}
 
-		if seen[child.Template.Type][child.Template.Name] {
-			return fmt.Errorf("features and components cannot be included twice at the same level: duplicate %s %q in %q", child.Template.Type, child.Template.Name, node.Template.Name)
-		}
-
-		seen[child.Template.Type][child.Template.Name] = true
+		seen[child.Template.Name] = true
 	}
 
 	return nil

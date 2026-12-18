@@ -40,18 +40,18 @@ func setupTestApp(t *testing.T) *app.Context {
 	)
 	testutil.WriteTemplateStruct(
 		t,
-		filepath.Join(userBase, "features", "custom-auth"),
+		filepath.Join(userBase, "addons", "custom-auth"),
 		testutil.NewTemplate("custom-auth",
-			testutil.WithType(template.TypeFeature),
+			testutil.WithType(template.TypeAddon),
 			testutil.WithDescription("Custom authentication module"),
 			testutil.WithTags("auth", "security"),
 		),
 	)
 	testutil.WriteTemplateStruct(
 		t,
-		filepath.Join(userBase, "components", "logger"),
+		filepath.Join(userBase, "addons", "logger"),
 		testutil.NewTemplate("logger",
-			testutil.WithType(template.TypeComponent),
+			testutil.WithType(template.TypeAddon),
 			testutil.WithDescription("Logging utility module"),
 			testutil.WithTags("logging"),
 		),
@@ -68,18 +68,18 @@ func setupTestApp(t *testing.T) *app.Context {
 	)
 	testutil.WriteTemplateStruct(
 		t,
-		filepath.Join(builtinBase, "features", "docker"),
+		filepath.Join(builtinBase, "addons", "docker"),
 		testutil.NewTemplate("docker",
-			testutil.WithType(template.TypeFeature),
+			testutil.WithType(template.TypeAddon),
 			testutil.WithDescription("Containerization setup"),
 			testutil.WithTags("devops", "docker"),
 		),
 	)
 	testutil.WriteTemplateStruct(
 		t,
-		filepath.Join(builtinBase, "components", "readme"),
+		filepath.Join(builtinBase, "addons", "readme"),
 		testutil.NewTemplate("readme",
-			testutil.WithType(template.TypeComponent),
+			testutil.WithType(template.TypeAddon),
 			testutil.WithDescription("Project documentation file"),
 			testutil.WithTags("docs"),
 		),
@@ -109,7 +109,7 @@ func TestNewListCmd_Metadata(t *testing.T) {
 	appCtx := &app.Context{}
 	c := cmd.NewListCmd(appCtx)
 
-	assert.Equal(t, "list [projects|features|components]", c.Use)
+	assert.Equal(t, "list [projects|addons]", c.Use)
 	assert.NotEmpty(t, c.Short)
 	assert.NotEmpty(t, c.Long)
 
@@ -150,8 +150,7 @@ func TestNewListCmd_DefaultListing(t *testing.T) {
 
 	// When no type arg is passed, showType is true, so types are displayed
 	assert.Contains(t, stdout, "project")
-	assert.Contains(t, stdout, "feature")
-	assert.Contains(t, stdout, "component")
+	assert.Contains(t, stdout, "addon")
 
 	// Template descriptions present
 	assert.Contains(t, stdout, "CLI application starter")
@@ -176,14 +175,9 @@ func TestNewListCmd_TypeFilter(t *testing.T) {
 			notContainsType: "project",
 		},
 		{
-			name:            "features omits feature type column",
-			arg:             "features",
-			notContainsType: "feature",
-		},
-		{
-			name:            "components omits component type column",
-			arg:             "components",
-			notContainsType: "component",
+			name:            "addons omits addon type column",
+			arg:             "addons",
+			notContainsType: "addon",
 		},
 	}
 
@@ -256,14 +250,9 @@ func TestNewListCmd_FilterTable(t *testing.T) {
 			expected: []string{"my-cli", "go-api"},
 		},
 		{
-			name:     "type features",
-			args:     []string{"features", "--quiet"},
-			expected: []string{"custom-auth", "docker"},
-		},
-		{
-			name:     "type components",
-			args:     []string{"components", "--quiet"},
-			expected: []string{"logger", "readme"},
+			name:     "type addons",
+			args:     []string{"addons", "--quiet"},
+			expected: []string{"custom-auth", "logger", "docker", "readme"},
 		},
 
 		// Source filtering
@@ -319,7 +308,7 @@ func TestNewListCmd_FilterTable(t *testing.T) {
 		},
 		{
 			name:     "combined type and tag",
-			args:     []string{"features", "--tags", "auth", "--quiet"},
+			args:     []string{"addons", "--tags", "auth", "--quiet"},
 			expected: []string{"custom-auth"},
 		},
 		{
@@ -329,7 +318,7 @@ func TestNewListCmd_FilterTable(t *testing.T) {
 		},
 		{
 			name:     "combined type, source, and tag",
-			args:     []string{"features", "--source", "builtin", "--tags", "devops", "--quiet"},
+			args:     []string{"addons", "--source", "builtin", "--tags", "devops", "--quiet"},
 			expected: []string{"docker"},
 		},
 		{
@@ -495,14 +484,9 @@ func TestNewListCmd_CaseInsensitivity(t *testing.T) {
 			variant:   []string{"PROJECTS"},
 		},
 		{
-			name:      "type arg: features vs FEATURES",
-			canonical: []string{"features"},
-			variant:   []string{"FEATURES"},
-		},
-		{
-			name:      "type arg: components vs COMPONENTS",
-			canonical: []string{"components"},
-			variant:   []string{"COMPONENTS"},
+			name:      "type arg: addons vs ADDONS",
+			canonical: []string{"addons"},
+			variant:   []string{"ADDONS"},
 		},
 		{
 			name:      "source arg: user vs USER",

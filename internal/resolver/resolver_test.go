@@ -65,8 +65,8 @@ func TestChainResolver_Resolve(t *testing.T) {
 	testutil.WriteTemplateStruct(t, filepath.Join(builtinBase, "projects", "app"), testutil.NewTemplate("app",
 		testutil.WithDescription("builtin app"),
 		testutil.WithVariable(template.Variable{Name: "app", Role: template.RoleProjectName, Prompt: "?", Type: template.VariableTypeString})))
-	testutil.WriteTemplateStruct(t, filepath.Join(builtinBase, "features", "docker"), testutil.NewTemplate("docker",
-		testutil.WithType(template.TypeFeature)))
+	testutil.WriteTemplateStruct(t, filepath.Join(builtinBase, "addons", "docker"), testutil.NewTemplate("docker",
+		testutil.WithType(template.TypeAddon)))
 
 	userSource := catalog.Source{Type: catalog.SourceTypeUser, Filesystem: userFS}
 	builtinSource := catalog.Source{Type: catalog.SourceTypeBuiltin, Filesystem: builtinFS}
@@ -86,7 +86,7 @@ func TestChainResolver_Resolve(t *testing.T) {
 	t.Run("resolves from second source when absent from first", func(t *testing.T) {
 		res, err := chain.Resolve(template.Ref("docker"))
 		require.NoError(t, err)
-		assert.Equal(t, "features/docker", res.Path)
+		assert.Equal(t, "addons/docker", res.Path)
 		assert.Equal(t, builtinFS, res.FS)
 	})
 

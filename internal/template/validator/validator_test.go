@@ -220,17 +220,10 @@ func TestValidator_ValidateProjectNameRole(t *testing.T) {
 			errContains: []string{"must be of type", string(template.VariableTypeString)},
 		},
 		{
-			name: "feature template without project_name role passes",
-			tmpl: testutil.NewTemplate("testing-feature",
-				testutil.WithType(template.TypeFeature),
+			name: "addon template without project_name role passes",
+			tmpl: testutil.NewTemplate("testing-addon",
+				testutil.WithType(template.TypeAddon),
 				testutil.WithVariable(template.Variable{Name: "use_testify", Prompt: "Use testify?", Type: template.VariableTypeBool})),
-			wantErr: false,
-		},
-		{
-			name: "component template without project_name role passes",
-			tmpl: testutil.NewTemplate("auth-component",
-				testutil.WithType(template.TypeComponent),
-				testutil.WithVariable(template.Variable{Name: "provider", Prompt: "Auth provider?", Type: template.VariableTypeString})),
 			wantErr: false,
 		},
 	}
@@ -257,11 +250,8 @@ func TestValidator_ValidateTree(t *testing.T) {
 		return testutil.NewTemplate(name,
 			testutil.WithVariable(template.Variable{Name: "app", Prompt: "?", Type: template.VariableTypeString, Role: template.RoleProjectName}))
 	}
-	feature := func(name string) *template.Template {
-		return testutil.NewTemplate(name, testutil.WithType(template.TypeFeature))
-	}
-	component := func(name string) *template.Template {
-		return testutil.NewTemplate(name, testutil.WithType(template.TypeComponent))
+	addon := func(name string) *template.Template {
+		return testutil.NewTemplate(name, testutil.WithType(template.TypeAddon))
 	}
 
 	testCases := []struct {
@@ -273,29 +263,22 @@ func TestValidator_ValidateTree(t *testing.T) {
 		{
 			name: "valid tree passes",
 			root: testutil.NewNode("0", projectWithNameVar("project"),
-				testutil.WithChild(testutil.NewNode("0.0", feature("feature")))),
+				testutil.WithChild(testutil.NewNode("0.0", addon("addon")))),
 			wantErr: false,
 		},
 		{
 			name: "invalid node in tree fails",
 			root: testutil.NewNode("0", projectWithNameVar("project"),
-				testutil.WithChild(testutil.NewNode("0.0", feature("")))),
+				testutil.WithChild(testutil.NewNode("0.0", addon("")))),
 			wantErr:     true,
 			errContains: []string{"Name"},
 		},
 		{
-			name: "feature including project fails",
-			root: testutil.NewNode("0", feature("feature"),
+			name: "addon including project fails",
+			root: testutil.NewNode("0", addon("addon"),
 				testutil.WithChild(testutil.NewNode("0.0", projectWithNameVar("project")))),
 			wantErr:     true,
-			errContains: []string{"feature \"feature\" cannot include project \"project\""},
-		},
-		{
-			name: "component including project fails",
-			root: testutil.NewNode("0", component("component"),
-				testutil.WithChild(testutil.NewNode("0.0", projectWithNameVar("project")))),
-			wantErr:     true,
-			errContains: []string{"component \"component\" cannot include project \"project\""},
+			errContains: []string{"addon \"addon\" cannot include project \"project\""},
 		},
 		{
 			name: "project including project passes",
@@ -304,27 +287,19 @@ func TestValidator_ValidateTree(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name: "duplicate features at same level fail",
+			name: "duplicate addons at same level fail",
 			root: testutil.NewNode("0", projectWithNameVar("project"),
-				testutil.WithChild(testutil.NewNode("0.0", feature("testing"))),
-				testutil.WithChild(testutil.NewNode("0.1", feature("testing")))),
+				testutil.WithChild(testutil.NewNode("0.0", addon("testing"))),
+				testutil.WithChild(testutil.NewNode("0.1", addon("testing")))),
 			wantErr:     true,
-			errContains: []string{"features and components cannot be included twice at the same level", "duplicate feature \"testing\" in \"project\""},
+			errContains: []string{"addons cannot be included twice at the same level", "duplicate addon \"testing\" in \"project\""},
 		},
 		{
-			name: "duplicate components at same level fail",
-			root: testutil.NewNode("0", projectWithNameVar("project"),
-				testutil.WithChild(testutil.NewNode("0.0", component("auth"))),
-				testutil.WithChild(testutil.NewNode("0.1", component("auth")))),
-			wantErr:     true,
-			errContains: []string{"features and components cannot be included twice at the same level", "duplicate component \"auth\" in \"project\""},
-		},
-		{
-			name: "same feature at different levels passes",
+			name: "same addon at different levels passes",
 			root: testutil.NewNode("0", projectWithNameVar("project"),
 				testutil.WithChild(
-					testutil.NewNode("0.0", feature("testing"),
-						testutil.WithChild(testutil.NewNode("0.0.0", feature("testing")))))),
+					testutil.NewNode("0.0", addon("testing"),
+						testutil.WithChild(testutil.NewNode("0.0.0", addon("testing")))))),
 			wantErr: false,
 		},
 	}

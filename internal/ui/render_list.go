@@ -32,9 +32,8 @@ var (
 	descColor   = color.New(color.Faint)
 
 	typeColors = map[template.Type]*color.Color{
-		template.TypeProject:   color.New(color.FgYellow),
-		template.TypeFeature:   color.New(color.FgCyan),
-		template.TypeComponent: color.New(color.FgMagenta),
+		template.TypeProject: color.New(color.FgYellow),
+		template.TypeAddon:   color.New(color.FgCyan),
 	}
 )
 

@@ -93,14 +93,14 @@ func NewInitCmd(appCtx *app.Context) *cobra.Command {
 		&includeFlags,
 		"include",
 		nil,
-		`Include a template feature (format: template-name)`,
+		`Include a template addon (format: template-name)`,
 	)
 
 	cmd.Flags().StringArrayVar(
 		&excludeFlags,
 		"exclude",
 		nil,
-		`Exclude a template feature (format: template-name)`,
+		`Exclude a template addon (format: template-name)`,
 	)
 
 	return cmd

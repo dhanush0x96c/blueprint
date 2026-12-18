@@ -76,7 +76,7 @@ func (e *Engine) PromptIncludes(includes []template.Include) ([]template.Include
 	err := huh.NewForm(
 		huh.NewGroup(
 			huh.NewMultiSelect[string]().
-				Title("Select features to include").
+				Title("Select addons to include").
 				Description("Use space to select/deselect, enter to confirm").
 				Options(options...).
 				Value(&selected),

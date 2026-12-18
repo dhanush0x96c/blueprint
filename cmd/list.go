@@ -18,7 +18,7 @@ func NewListCmd(appCtx *app.Context) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "list [projects|features|components]",
+		Use:   "list [projects|addons]",
 		Short: "List available templates",
 		Long:  "List available templates, optionally filtered by type, source, and tags.",
 		Args:  cobra.MaximumNArgs(1),

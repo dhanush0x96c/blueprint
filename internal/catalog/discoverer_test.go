@@ -41,14 +41,14 @@ func TestDiscoverer_Discover(t *testing.T) {
 	)
 	testutil.WriteTemplateStruct(
 		t,
-		filepath.Join(base, "features", "testing"),
-		testutil.NewTemplate("testing", testutil.WithType(template.TypeFeature)),
+		filepath.Join(base, "addons", "testing"),
+		testutil.NewTemplate("testing", testutil.WithType(template.TypeAddon)),
 	)
 	testutil.WriteTemplateStruct(
 		t,
-		filepath.Join(base, "features", "auth"),
+		filepath.Join(base, "addons", "auth"),
 		testutil.NewTemplate("auth",
-			testutil.WithType(template.TypeFeature),
+			testutil.WithType(template.TypeAddon),
 			testutil.WithTags("auth", "security"),
 		),
 	)
@@ -71,9 +71,9 @@ func TestDiscoverer_Discover(t *testing.T) {
 		assert.Contains(t, nameMap, "go-api")
 		assert.Equal(t, "projects/go-api", nameMap["go-api"].Path)
 		assert.Contains(t, nameMap, "testing")
-		assert.Equal(t, "features/testing", nameMap["testing"].Path)
+		assert.Equal(t, "addons/testing", nameMap["testing"].Path)
 		assert.Contains(t, nameMap, "auth")
-		assert.Equal(t, "features/auth", nameMap["auth"].Path)
+		assert.Equal(t, "addons/auth", nameMap["auth"].Path)
 	})
 
 	t.Run("returns valid templates and combined error on invalid template", func(t *testing.T) {
@@ -126,17 +126,17 @@ func TestMultiSourceDiscoverer_Discover(t *testing.T) {
 	)
 	testutil.WriteTemplateStruct(
 		t,
-		filepath.Join(userBase, "features", "custom-auth"),
+		filepath.Join(userBase, "addons", "custom-auth"),
 		testutil.NewTemplate("custom-auth",
-			testutil.WithType(template.TypeFeature),
+			testutil.WithType(template.TypeAddon),
 			testutil.WithTags("auth"),
 		),
 	)
 
 	testutil.WriteTemplateStruct(
 		t,
-		filepath.Join(builtinBase, "components", "readme"),
-		testutil.NewTemplate("readme", testutil.WithType(template.TypeComponent)),
+		filepath.Join(builtinBase, "addons", "readme"),
+		testutil.NewTemplate("readme", testutil.WithType(template.TypeAddon)),
 	)
 	testutil.WriteTemplateStruct(
 		t,
@@ -153,9 +153,9 @@ func TestMultiSourceDiscoverer_Discover(t *testing.T) {
 	)
 	testutil.WriteTemplateStruct(
 		t,
-		filepath.Join(builtinBase, "features", "docker"),
+		filepath.Join(builtinBase, "addons", "docker"),
 		testutil.NewTemplate("docker",
-			testutil.WithType(template.TypeFeature),
+			testutil.WithType(template.TypeAddon),
 			testutil.WithTags("devops"),
 		),
 	)
@@ -175,15 +175,15 @@ func TestMultiSourceDiscoverer_Discover(t *testing.T) {
 		assert.Equal(t, 2, groups[0].Count)
 		require.Len(t, groups[0].Results, 2)
 		assert.Equal(t, "my-cli", groups[0].Results[0].Metadata.Name)      // project
-		assert.Equal(t, "custom-auth", groups[0].Results[1].Metadata.Name) // feature
+		assert.Equal(t, "custom-auth", groups[0].Results[1].Metadata.Name) // addon
 
-		// Second group: Builtin, sorted by Project -> Feature -> Component
+		// Second group: Builtin, sorted by Project -> Addon, then alphabetically
 		assert.Equal(t, source.SourceTypeBuiltin, groups[1].Source)
 		assert.Equal(t, 3, groups[1].Count)
 		require.Len(t, groups[1].Results, 3)
 		assert.Equal(t, "go-api", groups[1].Results[0].Metadata.Name) // project
-		assert.Equal(t, "docker", groups[1].Results[1].Metadata.Name) // feature
-		assert.Equal(t, "readme", groups[1].Results[2].Metadata.Name) // component
+		assert.Equal(t, "docker", groups[1].Results[1].Metadata.Name) // addon
+		assert.Equal(t, "readme", groups[1].Results[2].Metadata.Name) // addon
 	})
 
 	t.Run("filter by template type", func(t *testing.T) {
@@ -243,7 +243,7 @@ func TestMultiSourceDiscoverer_Discover(t *testing.T) {
 
 	t.Run("filter by type and tag", func(t *testing.T) {
 		groups, err := multi.Discover(source.Options{
-			Type: template.TypeFeature,
+			Type: template.TypeAddon,
 			Tags: []string{"devops"},
 		})
 		require.NoError(t, err)
@@ -267,7 +267,7 @@ func TestMultiSourceDiscoverer_Discover(t *testing.T) {
 		require.Len(t, groups, 1)
 		assert.Equal(t, source.SourceTypeUser, groups[0].Source)
 		assert.Equal(t, 3, groups[0].Count)
-		// sorted: my-cli and extra-cli are projects, custom-auth is feature
+		// sorted: my-cli and extra-cli are projects, custom-auth is addon
 		assert.Equal(t, "extra-cli", groups[0].Results[0].Metadata.Name)
 		assert.Equal(t, "my-cli", groups[0].Results[1].Metadata.Name)
 		assert.Equal(t, "custom-auth", groups[0].Results[2].Metadata.Name)

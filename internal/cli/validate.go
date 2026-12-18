@@ -11,10 +11,8 @@ func ValidateTemplateTypeArg(arg string) (template.Type, error) {
 	switch strings.ToLower(arg) {
 	case "projects":
 		return template.TypeProject, nil
-	case "features":
-		return template.TypeFeature, nil
-	case "components":
-		return template.TypeComponent, nil
+	case "addons":
+		return template.TypeAddon, nil
 	default:
 		return "", &InvalidTemplateTypeError{Type: arg}
 	}
