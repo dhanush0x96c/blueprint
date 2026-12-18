@@ -196,6 +196,7 @@ func (s *Scaffolder) writeFiles(
 	skipped := make([]string, 0)
 
 	if opts.DryRun {
+		// TODO: collect and report the files that would be written/skipped in dry-run mode
 		return written, skipped, nil
 	}
 
