@@ -119,6 +119,8 @@ func (s *Scaffolder) validateOutputDir(dir string, opts Options) error {
 func (s *Scaffolder) resolveTemplateTree(opts Options) (*template.Node, error) {
 	var confirm template.ConfirmIncludes
 	if opts.Interactive {
+		// FIXME: respect opts.EnabledIncludes (--include/--exclude) in interactive mode
+		// by locking in flag overrides and prompting only for undecided addons.
 		confirm = s.promptEngine.PromptIncludes
 	} else {
 		confirm = s.confirmIncludesFromOptions(opts.EnabledIncludes)
