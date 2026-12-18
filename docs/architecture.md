@@ -194,7 +194,7 @@ Provides terminal output formatting, user-facing messaging, and styling for CLI 
 
 ### 3.11 `internal/builtin/templates`
 
-Contains embedded project, feature, and component templates packaged directly into the binary using `go:embed`.
+Contains embedded project and addon templates packaged directly into the binary using `go:embed`.
 
 ### 3.12 `internal/cli`
 
@@ -298,7 +298,7 @@ Templates are resolved by delegating to a chain of resolvers in priority order:
 
 ### 6.1 Loading
 
-`Loader` parses `template.yaml` and validates it against a strict schema using `go-playground/validator`. It supports semantic types: `project`, `feature`, and `component`.
+`Loader` parses `template.yaml` and validates it against a strict schema using `go-playground/validator`. It supports semantic types: `project` and `addon`.
 
 ### 6.2 Tree-based Composition
 

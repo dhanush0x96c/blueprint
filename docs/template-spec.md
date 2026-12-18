@@ -1,13 +1,13 @@
 # Blueprint Template Specification
 
-This document defines the authoritative specification for Blueprint templates. All templates — whether projects,
-features, or components — MUST follow this format.
+This document defines the authoritative specification for Blueprint templates. All templates — whether projects or
+addons — MUST follow this format.
 
 Blueprint is built around a single core principle:
 
 > Everything is a template.
 
-Projects, features, and components share the exact same structure and are processed by the same engine.
+Projects and addons share the exact same structure and are processed by the same engine.
 
 ## Table of Contents
 
@@ -60,7 +60,7 @@ Every `template.yaml` MUST define the following fields:
 
 ```yaml
 name: go-cli
-type: project|feature|component
+type: project|addon
 description: "Short human-readable description"
 tags: ["web", "api", "cli"] # optional
 ```
@@ -78,8 +78,7 @@ Semantic only. Does NOT change behavior.
 Allowed values:
 
 - `project`
-- `feature`
-- `component`
+- `addon`
 
 All types are processed identically by the engine.
 
@@ -133,7 +132,7 @@ This role defines the canonical name of the generated project.
 **STRICT RULES:**
 
 - Only templates of type `project` MUST have exactly one variable with `role: project_name`.
-- Templates of type `feature` or `component` SHOULD NOT have a `project_name` role.
+- Templates of type `addon` SHOULD NOT have a `project_name` role.
 - The variable with this role MUST be of type `string`.
 
 This guarantees:
@@ -176,7 +175,7 @@ includes:
 
 When a `project` template includes another `project` template, the `mount` field specifies the subdirectory where the included project will be scaffolded. If `mount` is not provided, the included project's `project_name` variable is used as the directory name.
 
-`mount` has no effect when including `feature` or `component` templates.
+`mount` has no effect when including `addon` templates.
 
 #### `inherits`
 
@@ -280,10 +279,10 @@ Post-init commands from composed templates are collected in resolution order and
 A valid template MUST satisfy:
 
 - Required top-level fields present (`name`, `type`).
-- `type` is one of `project`, `feature`, `component`.
+- `type` is one of `project`, `addon`.
 - `project` templates MUST have exactly one `project_name` role variable.
-- Features and components MUST NOT include project templates.
-- Features and components CANNOT be included twice at the same level.
+- Addons MUST NOT include project templates.
+- Addons CANNOT be included twice at the same level.
 - No cyclic includes.
 - All referenced template paths exist.
 - All referenced `src` files exist.
@@ -306,7 +305,7 @@ Blueprint processes templates as follows:
 6. Render files
 7. Write filesystem
 
-This unified pipeline applies identically to projects, features, and components.
+This unified pipeline applies identically to projects and addons.
 
 ---
 
@@ -320,7 +319,7 @@ The specification enforces:
 - Explicit validation
 - Zero hidden magic
 
-Blueprint does not distinguish between project, feature, and component at engine level — only at semantic level.
+Blueprint does not distinguish between project and addon at engine level — only at semantic level.
 
 The result is a minimal, composable, and predictable scaffolding system aligned with the core design philosophy
 documented in the project.

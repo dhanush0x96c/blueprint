@@ -56,8 +56,8 @@ blueprint init <template-ref> [output-dir] [flags]
 ```text
 --var stringArray         Set template variable. Supports scoping (see Scoped Variables).
 --yes, -y                 Skip interactive prompts, use defaults
---include stringArray     Force-enable optional features
---exclude stringArray     Force-disable default features
+--include stringArray     Force-enable optional addons
+--exclude stringArray     Force-disable default addons
 --force, -f               Overwrite existing files
 ```
 
@@ -92,7 +92,7 @@ blueprint init go-api --yes \
 # Custom output directory
 blueprint init python-api-fastapi ./backend
 
-# Force-enable specific features
+# Force-enable specific addons
 blueprint init go-cli --include go-testing
 
 # Dry run to preview
@@ -106,7 +106,7 @@ blueprint init go-cli existing-dir --force
 
 When run without `--yes`, Blueprint will:
 
-1. Offer optional features (from template includes)
+1. Offer optional addons (from template includes)
 2. Prompt for required variables (with defaults pre-filled)
 
 Press `Ctrl+C` at any prompt to cancel safely.
@@ -117,7 +117,7 @@ Press `Ctrl+C` at any prompt to cancel safely.
 
 > **Status: Not yet implemented**
 
-Add features or components to an existing project.
+Add addons to an existing project.
 
 ```bash
 blueprint add <template-name> [flags]
@@ -125,7 +125,7 @@ blueprint add <template-name> [flags]
 
 **Arguments:**
 
-- `<template-name>` - Feature or component template to add
+- `<template-name>` - Addon template to add
 
 **Flags:**
 
@@ -146,7 +146,7 @@ blueprint add go-testing
 # Add Docker configuration
 blueprint add docker
 
-# Add multiple features
+# Add multiple addons
 blueprint add go-logging
 blueprint add go-database-postgres
 
@@ -176,14 +176,13 @@ When files already exist:
 List available templates.
 
 ```bash
-blueprint list [projects|features|components] [flags]
+blueprint list [projects|addons] [flags]
 ```
 
 **Subcommands:**
 
 - `projects` - List only project templates
-- `features` - List only feature templates
-- `components` - List only component templates
+- `addons` - List only addon templates
 
 **Flags:**
 
@@ -200,19 +199,19 @@ blueprint list [projects|features|components] [flags]
 blueprint list projects
 
 # List only builtin templates
-blueprint list components --source builtin
+blueprint list addons --source builtin
 
-# List user-defined features
-blueprint list features --source user
+# List user-defined addons
+blueprint list addons --source user
 
 # Quiet output for scripting
 blueprint list projects --quiet
 
 # Filter by tags
-blueprint list features --tags testing,database
+blueprint list addons --tags testing,database
 
 # Combine filters
-blueprint list components --source builtin --tags docker,ci-cd
+blueprint list addons --source builtin --tags docker,ci-cd
 ```
 
 **Output Format:**
@@ -223,13 +222,13 @@ Templates are grouped by source and display their type when listing all template
 BUILTIN
   go-cli           project    Command-line application
   go-api           project    HTTP API service
-  go-testing       feature    Testing framework setup
-  go-logging       feature    Structured logging setup
-  docker           component  Docker configuration
+  go-testing       addon      Testing framework setup
+  go-logging       addon      Structured logging setup
+  docker           addon      Docker configuration
 
 USER
   company-api      project    Company API template
-  auth             feature    Authentication module
+  auth             addon      Authentication module
 ```
 
 **Quiet Output:**
@@ -262,7 +261,7 @@ blueprint search <query> [flags]
 
 ```text
 --language string        Filter by language
---type string            Filter by type (project, feature, component)
+--type string            Filter by type (project, addon)
 --tags stringArray       Filter by tags
 --format string          Output format: table, json (default: table)
 ```
@@ -279,8 +278,8 @@ blueprint search database --language go
 # Search by tags
 blueprint search --tags rest,http
 
-# Search Go testing features
-blueprint search test --language go --type feature
+# Search Go testing addons
+blueprint search test --language go --type addon
 
 # Fuzzy matching (automatically applied)
 blueprint search "web api"
@@ -508,8 +507,8 @@ git commit -m "Initial commit via Blueprint"
 # Find all Go API templates
 blueprint search api --language go
 
-# List all database features
-blueprint search database --type feature
+# List all database addons
+blueprint search database --type addon
 
 # Preview what a template includes
 blueprint init go-api --dry-run
@@ -586,17 +585,17 @@ for template in go-cli go-api node-api-express; do
 done
 ```
 
-**Batch Add Features:**
+**Batch Add Addons:**
 
 ```bash
-features=(
+addons=(
     "go-testing"
     "go-logging"
     "go-config"
 )
 
-for feature in "${features[@]}"; do
-    blueprint add "$feature" --yes
+for addon in "${addons[@]}"; do
+    blueprint add "$addon" --yes
 done
 ```
 
@@ -623,8 +622,7 @@ blueprint init complex-project --var #node-1:port=8080 --var #node-2:port=9090
 blueprint list projects
 
 # Or list all types
-blueprint list features
-blueprint list components
+blueprint list addons
 
 # Search by name
 blueprint search <name>

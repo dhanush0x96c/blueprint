@@ -2,7 +2,7 @@
 
 > Universal project scaffolding — because copy-pasting is not a strategy
 
-Blueprint is a CLI tool written in Go that streamlines project initialization through an intelligent template system with interactive prompts, feature composition, and post-initialization commands.
+Blueprint is a CLI tool written in Go that streamlines project initialization through an intelligent template system with interactive prompts, addon composition, and post-initialization commands.
 
 ![Blueprint Demo](examples/demo/demo.gif)
 
@@ -10,7 +10,7 @@ Blueprint is a CLI tool written in Go that streamlines project initialization th
 
 - **Universal Templates** — Scaffold projects in any language or framework using a single YAML-based template format
 - **Interactive Prompts** — Guided setup with text inputs, selects, multi-selects, and confirmations
-- **Feature Composition** — Compose templates together via includes to add optional capabilities (testing, logging, etc.) during initialization
+- **Addon Composition** — Compose templates together via includes to add optional capabilities (testing, logging, etc.) during initialization
 - **Remote Templates** — Use templates from any Git host via short-refs (`github:user/repo`) or full URLs, with optional tag pinning (`@v1.2.3`)
 - **Custom Templates** — Use the built-in templates or create your own in `~/.config/blueprint/templates`
 - **Dry Run** — Preview what Blueprint will generate before writing any files
@@ -53,7 +53,7 @@ blueprint init go-cli --yes \
 blueprint init go-api --dry-run
 ```
 
-### Include Optional Features
+### Include Optional Addons
 
 ```bash
 blueprint init go-cli --include go-testing

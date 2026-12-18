@@ -26,7 +26,7 @@ Sleep 500ms
 Enter
 Sleep 2s
 
-# Feature selection prompt: select features/go/testing with Space, then confirm with Enter
+# Addon selection prompt: select addons/go/testing with Space, then confirm with Enter
 Space
 Sleep 1.5s
 Enter

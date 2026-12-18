@@ -13,7 +13,7 @@ predictability, discoverability, and long‑term scalability across builtin and 
   - [Subvariants](#subvariants)
 - [Language Positioning](#language-positioning)
 - [When to Omit Variants](#when-to-omit-variants)
-- [Components and Features](#components-and-features)
+- [Addons](#addons)
 - [Reserved Patterns](#reserved-patterns)
 - [Stability Rules](#stability-rules)
 - [Examples (Canonical v1 Set)](#examples-canonical-v1-set)
@@ -58,7 +58,7 @@ python-api-fastapi
 
 ## Template Names vs Paths
 
-Blueprint uses a flat namespace for template resolution. While templates may be organized into directories (e.g., `projects/go-api`, `features/go/testing`), local and builtin templates are referenced in the CLI and in `includes` by their **reference** (for local and builtin templates, this is the template name from `template.yaml`), not their filesystem path. Remote templates are referenced by their short reference (e.g., `github:username/repo`) or full Git URL.
+Blueprint uses a flat namespace for template resolution. While templates may be organized into directories (e.g., `projects/go-api`, `addons/go/testing`), local and builtin templates are referenced in the CLI and in `includes` by their **reference** (for local and builtin templates, this is the template name from `template.yaml`), not their filesystem path. Remote templates are referenced by their short reference (e.g., `github:username/repo`) or full Git URL.
 
 **References MUST be unique across all sources.**
 
@@ -164,9 +164,9 @@ node-api-fastify
 
 ---
 
-## Components and Features
+## Addons
 
-Features and components follow the same naming rules when language-specific:
+Addons follow the same naming rules when language-specific:
 
 ```text
 go-database-postgres
@@ -174,7 +174,7 @@ go-logging
 node-auth-jwt
 ```
 
-Language-agnostic components omit the language prefix:
+Language-agnostic addons omit the language prefix:
 
 ```text
 docker
