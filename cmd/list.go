@@ -73,7 +73,7 @@ func NewListCmd(appCtx *app.Context) *cobra.Command {
 		"source",
 		"s",
 		"",
-		"Filter by source: builtin, user (default: all)",
+		"Filter by source: builtin, user, downloaded (default: all)",
 	)
 
 	cmd.Flags().BoolVarP(

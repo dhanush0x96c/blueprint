@@ -23,7 +23,7 @@ Complete command-line reference for Blueprint, the universal project scaffolding
 These flags are available for all commands:
 
 ```text
---config string         Config file path (default: ~/.config/blueprint/config.yaml)
+--config string         Config file path (default: <user config dir>/blueprint/config.yaml)
 --dry-run               Preview actions without writing files
 --verbose, -v           Enable verbose logging
 --help, -h              Show help for any command
@@ -33,6 +33,7 @@ These flags are available for all commands:
 
 - `BLUEPRINT_CONFIG` - Path to configuration file
 - `BLUEPRINT_TEMPLATES_DIR` - Custom template directory location
+- `BLUEPRINT_CACHE_DIR` - Custom cache directory for cloned remote templates
 
 ---
 
@@ -187,7 +188,7 @@ blueprint list [projects|addons] [flags]
 **Flags:**
 
 ```text
---source, -s string      Filter by source: builtin, user (default: all)
+--source, -s string      Filter by source: builtin, user, downloaded (default: all)
 --quiet, -q              Show compact output (name only)
 --tags, -t stringSlice    Filter by tags (comma-separated). Matches templates that contain ANY of the specified tags.
 ```
@@ -392,7 +393,7 @@ Blueprint looks for configuration in the following locations (in order):
 
 1. `--config` flag
 2. `$BLUEPRINT_CONFIG` environment variable
-3. `$HOME/.config/blueprint/config.yaml`
+3. `<user config dir>/blueprint/config.yaml` (via `os.UserConfigDir()`, e.g., `$XDG_CONFIG_HOME/blueprint/config.yaml` or `~/.config/blueprint/config.yaml` on Linux)
 
 **Template Sources:**
 
@@ -411,8 +412,9 @@ Templates are resolved using unique references (`Ref`). While template names mig
 - **Local and builtin templates:** The reference is the template name itself (e.g., `go-cli`).
 - **Remote templates:** The reference is either:
   - A short provider reference: `github:username/repo` or `gitlab:username/repo`
+  - A bare host/path reference: `github.com/username/repo` (expanded to `https://github.com/username/repo`)
   - A full Git URL: `https://github.com/username/repo` or `https://gitlab.com/username/repo`
-  - Any supported scheme: `ssh://git@github.com/username/repo`, `git://…`, `file:///path/to/repo`
+  - Any supported scheme: `https://`, `http://`, `ssh://git@github.com/username/repo`, `git://…`, `file:///path/to/repo`
 
 **Tag pinning:** Append `@<tag>` to any remote ref to pin the clone to a specific Git tag:
 
@@ -429,7 +431,7 @@ Each `(url, tag)` pair is cached independently, so different tagged versions of 
 **Reference Resolution:**
 
 1. Resolution follows the resolver chain priority (Remote → User → Builtin).
-2. Remote resolver strips the `@tag` suffix, then expands short references (`github:` → `https://github.com/`, `gitlab:` → `https://gitlab.com/`).
+2. Remote resolver strips the `@tag` suffix, expands short references (`github:` → `https://github.com/`, `gitlab:` → `https://gitlab.com/`) and bare host/path references (e.g., `github.com/username/repo` → `https://github.com/username/repo`), validates the scheme (`https`, `http`, `ssh`, `git`, `file`), and strips any trailing `.git` suffix so `repo` and `repo.git` share the same cache entry.
 3. Local/User and Builtin resolvers match the reference against the template's `name` in `template.yaml`.
 
 ---
@@ -660,12 +662,6 @@ blueprint add go-testing  # prompts for each conflict
 ```bash
 # Use --var flag
 blueprint init go-cli --var app_name=myapp
-
-# Or set defaults in config
-cat >> ~/.config/blueprint/config.yaml <<EOF
-defaults:
-  author: "Your Name"
-EOF
 ```
 
 ---
