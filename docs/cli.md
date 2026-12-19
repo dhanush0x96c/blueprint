@@ -116,26 +116,25 @@ Press `Ctrl+C` at any prompt to cancel safely.
 
 ### bp add
 
-> **Status: Not yet implemented**
-
 Add addons to an existing project.
 
 ```bash
-bp add <template-name> [flags]
+bp add <template-ref> [flags]
 ```
 
 **Arguments:**
 
-- `<template-name>` - Addon template to add
+- `<template-ref>` - Addon template reference (local/builtin name or remote reference)
 
 **Flags:**
 
 ```text
---target string          Target directory (default: current directory)
+--target string          Target directory (default: ".")
 --var stringArray        Set template variable (supports scoping)
+--include stringArray    Force-enable optional addons
+--exclude stringArray    Force-disable default addons
 --yes, -y                Skip interactive prompts
 --force, -f              Overwrite existing files
---merge                  Attempt to merge conflicts intelligently
 ```
 
 **Examples:**
@@ -161,14 +160,9 @@ bp add ci-github-actions --yes
 bp add go-config --dry-run
 ```
 
-**Conflict Resolution:**
+**Existing Files:**
 
-When files already exist:
-
-- Blueprint will prompt for each conflict
-- Options: `[o]verwrite`, `[s]kip`, `[m]erge`, `[a]bort`
-- Use `--force` to overwrite all automatically
-- Use `--merge` to attempt intelligent merging
+Existing files are skipped by default and listed in the summary output. Pass `--force` to overwrite existing files. Interactive conflict resolution and `--merge` are not yet implemented.
 
 ---
 

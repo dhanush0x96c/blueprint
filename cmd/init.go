@@ -45,6 +45,7 @@ func NewInitCmd(appCtx *app.Context) *cobra.Command {
 				return err
 			}
 
+			// TODO: validate that the template is of type project before prompting or scaffolding.
 			scaffolder := scaffold.NewScaffolder(appCtx.Resolver)
 			result, err := scaffolder.Scaffold(scaffold.Options{
 				TemplateRef:     template.Ref(templateName),

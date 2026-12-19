@@ -54,6 +54,7 @@ func (w *Writer) WriteFiles(outputDir string, files []template.RenderedFile, ove
 	for _, file := range files {
 		fullPath := filepath.Join(outputDir, file.Path)
 
+		// TODO: support interactive conflict resolution and --merge for existing files.
 		if _, err := os.Stat(fullPath); err == nil && !overwrite {
 			result.Skipped = append(result.Skipped, file.Path)
 			continue

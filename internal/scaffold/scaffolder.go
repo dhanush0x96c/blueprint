@@ -66,7 +66,8 @@ func (s *Scaffolder) Scaffold(opts Options) (*Result, error) {
 		}
 	}
 
-	if !opts.Overwrite && !opts.DryRun {
+	// TODO: validate the target directory for addon templates (e.g., reject existing non-directory paths).
+	if tree.Template.Type != template.TypeAddon && !opts.Overwrite && !opts.DryRun {
 		if err := s.writer.ValidateOutputDir(outputDir); err != nil {
 			return nil, err
 		}

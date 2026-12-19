@@ -41,32 +41,33 @@ flowchart TD
 Implemented subcommands:
 
 - `init <template> [output-dir]` — composes, prompts/collects variables, validates, renders, and writes files.
+- `add <template>` — adds an addon template into an existing (or new) target directory using the same scaffolding pipeline.
 - `list [projects|addons]` — discovers and displays templates grouped by source.
 - `version` — prints build metadata injected via ldflags into `internal/version`.
 
 ## Package Map
 
-| Package                        | Responsibility                                                                               |
-| ------------------------------ | -------------------------------------------------------------------------------------------- |
-| `cmd/`                         | Cobra commands (`root`, `init`, `list`, `version`); `--var`, `--include`, `--exclude` flags  |
-| `internal/app/`                | Runtime `Context`, `Options`, and dependency injection wiring                                |
-| `internal/config/`             | Layered config loader and OS-aware default paths                                             |
-| `internal/builtin/templates/`  | `//go:embed all:*` embedded project and addon templates                                      |
-| `internal/catalog/`            | `Source` types, single-source `Discoverer`, and filtering/sorting `MultiSourceDiscoverer`    |
-| `internal/resolver/`           | `Resolver` interface, `ChainResolver`, `FSResolver`, and Git-backed `RemoteResolver` + cache |
-| `internal/scaffold/`           | `Scaffolder` orchestration, `variablePipeline`, and filesystem `Writer`                      |
-| `internal/template/`           | Domain models (`Template`, `Metadata`, `Node`, `Context`, `Ref`, etc.) and `NotFoundError`   |
-| `internal/template/engine/`    | Unified facade over `loader`, `composer`, `validator`, and `renderer`                        |
-| `internal/template/loader/`    | Parses `template.yaml` manifests and metadata, running validation                            |
-| `internal/template/composer/`  | Recursively expands `includes` into a `template.Node` tree with cycle detection              |
-| `internal/template/validator/` | Struct-tag (`validator/v10`) and semantic checks for templates, trees, files, and contexts   |
-| `internal/template/renderer/`  | `text/template` rendering, default `FuncMap`, `.tmpl` stripping, and static file copying     |
-| `internal/vars/`               | Variable `Collector` stages (`default`, `cli`, `prompt`) and top-down inheritance            |
-| `internal/prompt/`             | Interactive `charmbracelet/huh` forms for addon selection and variable entry                 |
-| `internal/cli/`                | CLI argument validation (`ValidateTemplateTypeArg`) and typed CLI errors                     |
-| `internal/ui/`                 | Terminal rendering (`RenderTemplateList`, `RenderResult`, `RenderError`) and exit codes      |
-| `internal/version/`            | Build-time `Version`, `GitCommit`, and `BuildDate` variables                                 |
-| `internal/testutil/`           | Shared test fakes, builders, and helpers                                                     |
+| Package                        | Responsibility                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `cmd/`                         | Cobra commands (`root`, `init`, `add`, `list`, `version`); `--var`, `--include`, `--exclude` flags |
+| `internal/app/`                | Runtime `Context`, `Options`, and dependency injection wiring                                      |
+| `internal/config/`             | Layered config loader and OS-aware default paths                                                   |
+| `internal/builtin/templates/`  | `//go:embed all:*` embedded project and addon templates                                            |
+| `internal/catalog/`            | `Source` types, single-source `Discoverer`, and filtering/sorting `MultiSourceDiscoverer`          |
+| `internal/resolver/`           | `Resolver` interface, `ChainResolver`, `FSResolver`, and Git-backed `RemoteResolver` + cache       |
+| `internal/scaffold/`           | `Scaffolder` orchestration, `variablePipeline`, and filesystem `Writer`                            |
+| `internal/template/`           | Domain models (`Template`, `Metadata`, `Node`, `Context`, `Ref`, etc.) and `NotFoundError`         |
+| `internal/template/engine/`    | Unified facade over `loader`, `composer`, `validator`, and `renderer`                              |
+| `internal/template/loader/`    | Parses `template.yaml` manifests and metadata, running validation                                  |
+| `internal/template/composer/`  | Recursively expands `includes` into a `template.Node` tree with cycle detection                    |
+| `internal/template/validator/` | Struct-tag (`validator/v10`) and semantic checks for templates, trees, files, and contexts         |
+| `internal/template/renderer/`  | `text/template` rendering, default `FuncMap`, `.tmpl` stripping, and static file copying           |
+| `internal/vars/`               | Variable `Collector` stages (`default`, `cli`, `prompt`) and top-down inheritance                  |
+| `internal/prompt/`             | Interactive `charmbracelet/huh` forms for addon selection and variable entry                       |
+| `internal/cli/`                | CLI argument validation (`ValidateTemplateTypeArg`) and typed CLI errors                           |
+| `internal/ui/`                 | Terminal rendering (`RenderTemplateList`, `RenderResult`, `RenderError`) and exit codes            |
+| `internal/version/`            | Build-time `Version`, `GitCommit`, and `BuildDate` variables                                       |
+| `internal/testutil/`           | Shared test fakes, builders, and helpers                                                           |
 
 ## Core Execution Flows
 
@@ -85,7 +86,7 @@ Implemented subcommands:
 - **`RemoteResolver`**: normalizes URLs, provider short-refs (`github:user/repo`, `gitlab:user/repo`), and bare host/path refs (`github.com/user/repo`). It strips optional `@tag` suffixes only from the path portion (preserving SSH userinfo `@`), validates schemes (`https`, `http`, `ssh`, `git`, `file`), and trims trailing `.git` so equivalent refs share one cache entry. `repoCache` performs a shallow (`Depth: 1`) `go-git` clone into `cacheDir/<sha256(url[@tag])>` and reuses it on subsequent runs.
 - **`FSResolver`**: discovers templates in a `catalog.Source` and matches `Metadata.Name == string(ref)`. Because `user` precedes `builtin`, local user templates override embedded ones with the same name.
 
-### Scaffolding Pipeline (`bp init`)
+### Scaffolding Pipeline (`bp init` / `bp add`)
 
 `scaffold.Scaffolder.Scaffold` executes five sequential stages:
 
@@ -110,8 +111,8 @@ flowchart LR
    - `vars.ApplyInheritance` propagates parent context values to children top-down according to `Include.Inherits`.
    - `validator.ValidateTreeContexts` verifies every declared variable is present and matches its type and allowed `options`.
 3. **Determine & Validate Output Directory**:
-   - Uses `[output-dir]` if provided, otherwise the root template's `project_name` variable.
-   - Unless `--force` or `--dry-run` is set, rejects paths that are non-directories or non-empty directories.
+   - Uses `[output-dir]` / `--target` if provided, otherwise the root template's `project_name` variable.
+   - For non-`addon` templates, unless `--force` or `--dry-run` is set, `Writer.ValidateOutputDir` rejects paths that are non-directories or non-empty directories. `addon` templates allow writing into existing non-empty directories.
 4. **Render Tree** (`engine.RenderNode` / `renderer.RenderAll`):
    - Walks the node tree and renders each node's `files` against that node's context using `text/template` and the default `FuncMap` (string, path, conversion, and `default`/`empty`/`coalesce` helpers).
    - Destination paths (`dest`) are also evaluated as templates. Directories are walked recursively; `.tmpl` files are rendered with the suffix stripped, and all other files are copied verbatim.
