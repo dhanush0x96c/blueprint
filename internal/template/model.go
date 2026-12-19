@@ -136,7 +136,7 @@ func (n *Node) RequiredVariables() []Variable {
 // ConfirmIncludes is a function that decides which optional includes should be loaded.
 type ConfirmIncludes func(includes []Include) ([]Include, error)
 
-// RenderContexts maps a template name to its specific rendering context.
+// RenderContexts maps a node ID to its specific rendering context.
 type RenderContexts map[string]*Context
 
 // Variable represents a user-configurable variable with an interactive prompt
