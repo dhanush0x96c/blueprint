@@ -72,6 +72,23 @@ func (w *Writer) EnsureDir(path string) error {
 	return nil
 }
 
+// ValidateTargetDir ensures dir exists and is a directory.
+func ValidateTargetDir(dir string) error {
+	info, err := os.Stat(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("target directory %s does not exist", dir)
+	}
+	if err != nil {
+		return fmt.Errorf("failed to check target directory: %w", err)
+	}
+
+	if !info.IsDir() {
+		return fmt.Errorf("target path %s exists and is not a directory", dir)
+	}
+
+	return nil
+}
+
 // ValidateOutputDir ensures dir either does not exist or is an empty directory.
 func (w *Writer) ValidateOutputDir(dir string) error {
 	info, err := os.Stat(dir)

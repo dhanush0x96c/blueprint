@@ -41,7 +41,7 @@ flowchart TD
 Implemented subcommands:
 
 - `init <template> [output-dir]` — composes, prompts/collects variables, validates, renders, and writes files.
-- `add <template>` — adds an addon template into an existing (or new) target directory using the same scaffolding pipeline.
+- `add <template>` — adds an addon template into an existing target directory using the same scaffolding pipeline.
 - `list [projects|addons]` — discovers and displays templates grouped by source.
 - `version` — prints build metadata injected via ldflags into `internal/version`.
 
@@ -112,7 +112,7 @@ flowchart LR
    - `validator.ValidateTreeContexts` verifies every declared variable is present and matches its type and allowed `options`.
 3. **Determine & Validate Output Directory**:
    - Uses `[output-dir]` / `--target` if provided, otherwise the root template's `project_name` variable.
-   - For non-`addon` templates, unless `--force` or `--dry-run` is set, `Writer.ValidateOutputDir` rejects paths that are non-directories or non-empty directories. `addon` templates allow writing into existing non-empty directories.
+   - For `addon` templates, `scaffold.ValidateTargetDir` always requires the target path to already exist and be a directory (even with `--force` or `--dry-run`, and `cmd/add.go` runs this check before resolving or prompting); existing non-empty directories are allowed. For non-`addon` templates, unless `--force` or `--dry-run` is set, `Writer.ValidateOutputDir` rejects paths that are non-directories or non-empty directories.
 4. **Render Tree** (`engine.RenderNode` / `renderer.RenderAll`):
    - Walks the node tree and renders each node's `files` against that node's context using `text/template` and the default `FuncMap` (string, path, conversion, and `default`/`empty`/`coalesce` helpers).
    - Destination paths (`dest`) are also evaluated as templates. Directories are walked recursively; `.tmpl` files are rendered with the suffix stripped, and all other files are copied verbatim.

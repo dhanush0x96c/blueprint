@@ -35,6 +35,10 @@ func NewAddCmd(appCtx *app.Context) *cobra.Command {
 				return fmt.Errorf("target directory cannot be empty")
 			}
 
+			if err := scaffold.ValidateTargetDir(target); err != nil {
+				return err
+			}
+
 			parsedVars, err := parseVarFlags(varFlags)
 			if err != nil {
 				return err
