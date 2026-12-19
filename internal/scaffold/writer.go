@@ -1,7 +1,9 @@
 package scaffold
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 
@@ -75,6 +77,37 @@ func (w *Writer) EnsureDir(path string) error {
 
 	if err := os.MkdirAll(path, w.dirPerm); err != nil {
 		return fmt.Errorf("failed to create directory: %w", err)
+	}
+
+	return nil
+}
+
+// ValidateOutputDir ensures dir either does not exist or is an empty directory.
+func (w *Writer) ValidateOutputDir(dir string) error {
+	info, err := os.Stat(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("failed to check output directory: %w", err)
+	}
+
+	if !info.IsDir() {
+		return fmt.Errorf("output path %s exists and is not a directory", dir)
+	}
+
+	f, err := os.Open(dir)
+	if err != nil {
+		return fmt.Errorf("failed to open output directory: %w", err)
+	}
+	defer func() { _ = f.Close() }()
+
+	_, err = f.Readdirnames(1)
+	if err == nil {
+		return fmt.Errorf("output directory %s is not empty", dir)
+	}
+	if !errors.Is(err, io.EOF) {
+		return fmt.Errorf("failed to read output directory: %w", err)
 	}
 
 	return nil
