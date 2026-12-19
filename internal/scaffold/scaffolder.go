@@ -69,7 +69,7 @@ func (s *Scaffolder) Scaffold(opts Options) (*Result, error) {
 		if err := ValidateTargetDir(outputDir); err != nil {
 			return nil, err
 		}
-	} else if !opts.Overwrite && !opts.DryRun {
+	} else if !opts.Overwrite {
 		if err := s.writer.ValidateOutputDir(outputDir); err != nil {
 			return nil, err
 		}

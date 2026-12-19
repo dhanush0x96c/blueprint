@@ -195,6 +195,22 @@ func TestNewInitCmd_RefusesNonEmptyOutputDir(t *testing.T) {
 	assert.Contains(t, err.Error(), "not empty")
 }
 
+func TestNewInitCmd_DryRunRefusesNonEmptyOutputDir(t *testing.T) {
+	appCtx, _ := buildInitApp(t)
+	appCtx.Options.DryRun = true
+
+	outputDir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(outputDir, "existing.txt"), []byte("hi"), 0o644))
+
+	_, _, err := executeInitCmd(t, appCtx,
+		"my-app", outputDir,
+		"--yes",
+		"--var", "app_name=myproject",
+	)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "not empty")
+}
+
 func TestNewInitCmd_ForceOverwritesNonEmptyDir(t *testing.T) {
 	appCtx, _ := buildInitApp(t)
 
