@@ -7,6 +7,7 @@ predictability, discoverability, and long‑term scalability across builtin and 
 
 - [Core Principles](#core-principles)
 - [General Format](#general-format)
+- [Template Names vs Paths](#template-names-vs-paths)
 - [Archetypes](#archetypes)
   - [Supported Archetypes](#supported-archetypes)
 - [Variants](#variants)
@@ -60,7 +61,7 @@ python-api-fastapi
 
 Blueprint uses a flat namespace for template resolution. While templates may be organized into directories (e.g., `projects/go-api`, `addons/go/testing`), local and builtin templates are referenced in the CLI and in `includes` by their **reference** (for local and builtin templates, this is the template name from `template.yaml`), not their filesystem path. Remote templates are referenced by their short reference (e.g., `github:username/repo`) or full Git URL.
 
-**References MUST be unique across all sources.**
+**Names should be unique within a source.** When resolving across sources, Blueprint checks resolvers in precedence order (`remote` → `user` → `builtin`), so a local user template shadows a builtin template with the same name.
 
 ---
 
