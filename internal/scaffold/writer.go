@@ -16,12 +16,6 @@ type Writer struct {
 	dirPerm     os.FileMode
 }
 
-// WriteResult contains the files written and skipped during a write operation.
-type WriteResult struct {
-	Written []string
-	Skipped []string
-}
-
 // NewWriter creates a new file writer with default permissions
 func NewWriter() *Writer {
 	return &Writer{
@@ -45,29 +39,24 @@ func (w *Writer) WriteFile(path string, content []byte) error {
 }
 
 // WriteFiles writes multiple rendered files into the given output directory.
-func (w *Writer) WriteFiles(outputDir string, files []template.RenderedFile, overwrite bool) (*WriteResult, error) {
-	result := &WriteResult{
-		Written: make([]string, 0, len(files)),
-		Skipped: make([]string, 0),
-	}
-
+// It returns an error if a file already exists and overwrite is false.
+func (w *Writer) WriteFiles(outputDir string, files []template.RenderedFile, overwrite bool) error {
 	for _, file := range files {
 		fullPath := filepath.Join(outputDir, file.Path)
 
 		// TODO: support interactive conflict resolution and --merge for existing files.
-		if _, err := os.Stat(fullPath); err == nil && !overwrite {
-			result.Skipped = append(result.Skipped, file.Path)
-			continue
+		if !overwrite {
+			if _, err := os.Stat(fullPath); err == nil {
+				return fmt.Errorf("file already exists: %s", file.Path)
+			}
 		}
 
 		if err := w.WriteFile(fullPath, file.Content); err != nil {
-			return nil, fmt.Errorf("failed to write file %s: %w", file.Path, err)
+			return fmt.Errorf("failed to write file %s: %w", file.Path, err)
 		}
-
-		result.Written = append(result.Written, file.Path)
 	}
 
-	return result, nil
+	return nil
 }
 
 // EnsureDir creates a directory and all parent directories if they don't exist

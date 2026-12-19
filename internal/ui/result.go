@@ -15,13 +15,6 @@ func RenderResult(w io.Writer, result *scaffold.Result) {
 		}
 	}
 
-	if len(result.FilesSkipped) > 0 {
-		writeln(w, "\nFiles skipped (already exist):")
-		for _, f := range result.FilesSkipped {
-			write(w, "  - %s\n", f)
-		}
-	}
-
 	if len(result.PostInitCmds) > 0 {
 		writeln(w, "\nPost-init commands:")
 		for _, cmd := range result.PostInitCmds {
@@ -29,7 +22,7 @@ func RenderResult(w io.Writer, result *scaffold.Result) {
 		}
 	}
 
-	if len(result.FilesWritten) == 0 && len(result.FilesSkipped) == 0 {
+	if len(result.FilesWritten) == 0 {
 		writeln(w, "No files were written.")
 	}
 }

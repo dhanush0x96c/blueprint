@@ -233,7 +233,6 @@ func TestNewInitCmd_ForceOverwritesExistingFiles(t *testing.T) {
 	)
 	require.NoError(t, err)
 	assert.Contains(t, stdout, "Files written:")
-	assert.NotContains(t, stdout, "Files skipped")
 }
 
 func TestParseVarFlag(t *testing.T) {

@@ -162,7 +162,7 @@ bp add go-config --dry-run
 
 **Existing Files:**
 
-Existing files are skipped by default and listed in the summary output. Pass `--force` to overwrite existing files. Interactive conflict resolution and `--merge` are not yet implemented.
+Existing files cause an error by default. Pass `--force` to overwrite existing files. Interactive conflict resolution and `--merge` are not yet implemented.
 
 ---
 

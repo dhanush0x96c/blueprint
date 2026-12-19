@@ -119,7 +119,7 @@ flowchart LR
 5. **Write Files** (`scaffold.Writer`):
    - In `--dry-run` mode, returns early without writing to disk.
    - Otherwise collects all rendered files across the tree with cleaned root-relative paths: child `project` nodes resolve under `parentDir/<mount>` (or `parentDir/<project_name>`), while `addon` nodes share `parentDir`. Duplicate destination paths return a conflict error before any files are written.
-   - Creates directories (`0755`), writes files (`0644`), skips existing files unless `--force` is set, and returns `Written`, `Skipped`, and all `PostInit` commands collected via `tree.AllPostInit()` for `ui.RenderResult`.
+   - Creates directories (`0755`), writes files (`0644`), returns an error if a file already exists unless `--force` is set, and returns `FilesWritten` and all `PostInit` commands collected via `tree.AllPostInit()` for `ui.RenderResult`.
 
 ## Error Handling & Exit Codes
 

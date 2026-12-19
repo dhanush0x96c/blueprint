@@ -42,7 +42,6 @@ type Options struct {
 // Result contains the results of a scaffolding operation
 type Result struct {
 	FilesWritten []string            // List of files written
-	FilesSkipped []string            // List of files skipped (already exist)
 	PostInitCmds []template.PostInit // Post-init commands to run
 }
 
@@ -78,14 +77,13 @@ func (s *Scaffolder) Scaffold(opts Options) (*Result, error) {
 		return nil, err
 	}
 
-	written, skipped, err := s.writeFiles(tree, renderResult, contexts, outputDir, opts)
+	written, err := s.writeFiles(tree, renderResult, contexts, outputDir, opts)
 	if err != nil {
 		return nil, err
 	}
 
 	return &Result{
 		FilesWritten: written,
-		FilesSkipped: skipped,
 		PostInitCmds: tree.AllPostInit(),
 	}, nil
 }
@@ -145,23 +143,27 @@ func (s *Scaffolder) writeFiles(
 	contexts template.RenderContexts,
 	outputDir string,
 	opts Options,
-) ([]string, []string, error) {
+) ([]string, error) {
 	if opts.DryRun {
-		// TODO: collect and report the files that would be written/skipped in dry-run mode
-		return make([]string, 0), make([]string, 0), nil
+		// TODO: collect and report the files that would be written in dry-run mode
+		return make([]string, 0), nil
 	}
 
 	files, err := s.collectFiles(tree, renderResult, contexts)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
-	writeResult, err := s.writer.WriteFiles(outputDir, files, opts.Overwrite)
-	if err != nil {
-		return nil, nil, err
+	if err := s.writer.WriteFiles(outputDir, files, opts.Overwrite); err != nil {
+		return nil, err
 	}
 
-	return writeResult.Written, writeResult.Skipped, nil
+	written := make([]string, len(files))
+	for i, file := range files {
+		written[i] = file.Path
+	}
+
+	return written, nil
 }
 
 func (s *Scaffolder) collectFiles(
