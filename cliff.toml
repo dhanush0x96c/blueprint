@@ -20,16 +20,18 @@ trim = true
 conventional_commits = true
 filter_unconventional = true
 commit_parsers = [
-    { message = "^feat", group = "<!-- 0 -->🚀 Features" },
-    { message = "^fix", group = "<!-- 1 -->🐛 Bug Fixes" },
-    { message = "^perf", group = "<!-- 2 -->⚡ Performance" },
-    { body = ".*security", group = "<!-- 3 -->🛡️ Security" },
-    { message = "^doc", skip = true },
-    { message = "^refactor", skip = true },
-    { message = "^style", skip = true },
-    { message = "^test", skip = true },
-    { message = "^chore", skip = true },
-    { message = "^ci", skip = true },
-    { message = "^revert", skip = true },
+  { message = "^[a-z]+(\\(.*\\))?!:", group = "<!-- 0 -->⚠️ Breaking Changes" },
+  { footer = "(?i)^BREAKING[- ]CHANGE:", group = "<!-- 0 -->⚠️ Breaking Changes" },
+  { message = "^feat", group = "<!-- 1 -->🚀 Features" },
+  { message = "^fix", group = "<!-- 2 -->🐛 Bug Fixes" },
+  { message = "^perf", group = "<!-- 3 -->⚡ Performance" },
+  { body = ".*security", group = "<!-- 4 -->🛡️ Security" },
+  { message = "^doc", skip = true },
+  { message = "^refactor", skip = true },
+  { message = "^style", skip = true },
+  { message = "^test", skip = true },
+  { message = "^chore", skip = true },
+  { message = "^ci", skip = true },
+  { message = "^revert", skip = true },
 ]
 sort_commits = "newest"
