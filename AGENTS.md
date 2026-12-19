@@ -12,6 +12,7 @@ Module: `github.com/dhanush0x96c/blueprint` | Go 1.26.3
 - See `docs/template-spec.md` for template schema and semantics.
 - See `docs/architecture.md` for system design and flow.
 - See `docs/template-naming.md` for naming conventions.
+- **Architecture Docs**: Update `docs/architecture.md` whenever there is an architectural change (e.g., packages, commands, runtime wiring, sources/resolvers, or core execution flows).
 
 ## Entrypoint
 
