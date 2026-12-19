@@ -323,6 +323,7 @@ func (v *Validator) validateDuplicateSameLevelIncludes(node *template.Node) erro
 // variable with role: project_name.
 func (v *Validator) validateProjectNameRole(tmpl *template.Template) error {
 	// Only project templates require a project_name role
+	// TODO: decide whether addon templates defining role: project_name should be rejected or warned
 	if tmpl.Type != template.TypeProject {
 		return nil
 	}
