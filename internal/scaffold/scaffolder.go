@@ -41,7 +41,7 @@ type Options struct {
 
 // Result contains the results of a scaffolding operation
 type Result struct {
-	FilesWritten []string            // List of files written
+	FilesWritten []string            // List of files written (or that would be written in dry-run mode)
 	PostInitCmds []template.PostInit // Post-init commands to run
 }
 
@@ -147,18 +147,15 @@ func (s *Scaffolder) writeFiles(
 	outputDir string,
 	opts Options,
 ) ([]string, error) {
-	if opts.DryRun {
-		// TODO: collect and report the files that would be written in dry-run mode
-		return make([]string, 0), nil
-	}
-
 	files, err := s.collectFiles(tree, renderResult, contexts)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := s.writer.WriteFiles(outputDir, files, opts.Overwrite); err != nil {
-		return nil, err
+	if !opts.DryRun {
+		if err := s.writer.WriteFiles(outputDir, files, opts.Overwrite); err != nil {
+			return nil, err
+		}
 	}
 
 	written := make([]string, len(files))

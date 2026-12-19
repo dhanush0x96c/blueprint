@@ -134,6 +134,8 @@ func TestNewInitCmd_DryRun(t *testing.T) {
 	)
 	require.NoError(t, err)
 
+	assert.Contains(t, stdout, "Files to be written (dry run):")
+	assert.Contains(t, stdout, "README.md")
 	assert.Contains(t, stdout, "No files were written.")
 
 	entries, readErr := os.ReadDir(outputDir)

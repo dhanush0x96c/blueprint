@@ -61,7 +61,11 @@ func NewInitCmd(appCtx *app.Context) *cobra.Command {
 				return fmt.Errorf("init template %q: %w", templateName, err)
 			}
 
-			ui.RenderResult(cmd.OutOrStdout(), result)
+			if appCtx.Options.DryRun {
+				ui.RenderDryRunResult(cmd.OutOrStdout(), result)
+			} else {
+				ui.RenderResult(cmd.OutOrStdout(), result)
+			}
 
 			return nil
 		},

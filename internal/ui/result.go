@@ -8,8 +8,21 @@ import (
 
 // RenderResult prints a summary of the scaffolding result to stdout.
 func RenderResult(w io.Writer, result *scaffold.Result) {
+	renderResult(w, result, false)
+}
+
+// RenderDryRunResult prints a summary of what scaffolding would do without writing files.
+func RenderDryRunResult(w io.Writer, result *scaffold.Result) {
+	renderResult(w, result, true)
+}
+
+func renderResult(w io.Writer, result *scaffold.Result, dryRun bool) {
 	if len(result.FilesWritten) > 0 {
-		writeln(w, "\nFiles written:")
+		if dryRun {
+			writeln(w, "\nFiles to be written (dry run):")
+		} else {
+			writeln(w, "\nFiles written:")
+		}
 		for _, f := range result.FilesWritten {
 			write(w, "  ✓ %s\n", f)
 		}
@@ -24,5 +37,7 @@ func RenderResult(w io.Writer, result *scaffold.Result) {
 
 	if len(result.FilesWritten) == 0 {
 		writeln(w, "No files were written.")
+	} else if dryRun {
+		writeln(w, "Dry run complete. No files were written.")
 	}
 }
