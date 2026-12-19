@@ -58,9 +58,12 @@ func (s *Scaffolder) Scaffold(opts Options) (*Result, error) {
 		return nil, err
 	}
 
-	outputDir, err := s.determineOutputDir(tree, contexts, opts)
-	if err != nil {
-		return nil, err
+	outputDir := opts.OutputDir
+	if outputDir == "" {
+		outputDir, err = projectNameForNode(tree, contexts)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	if !opts.Overwrite && !opts.DryRun {
@@ -125,28 +128,6 @@ func (s *Scaffolder) confirmIncludesFromOptions(enabledIncludes map[string]bool)
 func (s *Scaffolder) collectVariables(tree *template.Node, opts Options) (template.RenderContexts, error) {
 	pipeline := newVariablePipeline(tree, s.engine, s.promptEngine, opts)
 	return pipeline.Collect()
-}
-
-func (s *Scaffolder) determineOutputDir(
-	tree *template.Node,
-	contexts template.RenderContexts,
-	opts Options,
-) (string, error) {
-	if opts.OutputDir != "" {
-		return opts.OutputDir, nil
-	}
-
-	ctx, ok := contexts[tree.ID]
-	if !ok {
-		return "", fmt.Errorf("no context found for template %s (ID: %s)", tree.Template.Name, tree.ID)
-	}
-
-	projectName, err := tree.Template.ProjectName(ctx)
-	if err != nil {
-		return "", err
-	}
-
-	return projectName, nil
 }
 
 func (s *Scaffolder) render(tree *template.Node, contexts template.RenderContexts) (*template.RenderResult, error) {
@@ -223,15 +204,19 @@ func (s *Scaffolder) resolveNodeOutputDir(
 		return filepath.Join(parentDir, node.Mount), nil
 	}
 
-	ctx, ok := contexts[node.ID]
-	if !ok {
-		return "", fmt.Errorf("no context found for template %s (ID: %s)", node.Template.Name, node.ID)
-	}
-
-	projectName, err := node.Template.ProjectName(ctx)
+	projectName, err := projectNameForNode(node, contexts)
 	if err != nil {
 		return "", err
 	}
 
 	return filepath.Join(parentDir, projectName), nil
+}
+
+func projectNameForNode(node *template.Node, contexts template.RenderContexts) (string, error) {
+	ctx, ok := contexts[node.ID]
+	if !ok {
+		return "", fmt.Errorf("no context found for template %s (ID: %s)", node.Template.Name, node.ID)
+	}
+
+	return node.Template.ProjectName(ctx)
 }
