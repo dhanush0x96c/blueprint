@@ -21,7 +21,7 @@ Blueprint is a CLI tool written in Go that streamlines project initialization th
 ### From Source
 
 ```bash
-go install github.com/dhanush0x96c/blueprint@latest
+go install github.com/dhanush0x96c/blueprint/cmd/bp@latest
 ```
 
 Make sure `$GOPATH/bin` (or `$GOBIN`) is in your `PATH`.
@@ -34,7 +34,7 @@ Download the latest release from the [Releases](https://github.com/dhanush0x96c/
 
 ```bash
 # Initialize a new Go CLI project
-blueprint init go-cli
+bp init go-cli
 ```
 
 Blueprint will prompt you for variables like the application name and module path, then scaffold the project with all the necessary files.
@@ -42,7 +42,7 @@ Blueprint will prompt you for variables like the application name and module pat
 ### Non-Interactive Mode
 
 ```bash
-blueprint init go-cli --yes \
+bp init go-cli --yes \
   --var app_name=my-app \
   --var module_path=github.com/user/my-app
 ```
@@ -50,13 +50,13 @@ blueprint init go-cli --yes \
 ### Preview Without Writing
 
 ```bash
-blueprint init go-api --dry-run
+bp init go-api --dry-run
 ```
 
 ### Include Optional Addons
 
 ```bash
-blueprint init go-cli --include go-testing
+bp init go-cli --include go-testing
 ```
 
 ## Custom Templates
@@ -91,7 +91,7 @@ For the full template format, see the [Template Specification](docs/template-spe
 
 ## Project Status
 
-🚧 **Blueprint is in active development.** Some features documented in the CLI reference (such as `blueprint add` and `blueprint search`) have not yet been implemented. The core scaffolding workflow — `blueprint init` with interactive prompts, template composition, remote templates, and file rendering — is fully functional.
+🚧 **Blueprint is in active development.** Some features documented in the CLI reference (such as `bp add` and `bp search`) have not yet been implemented. The core scaffolding workflow — `bp init` with interactive prompts, template composition, remote templates, and file rendering — is fully functional.
 
 If the project interests you, consider starring or watching the repository to follow progress.
 

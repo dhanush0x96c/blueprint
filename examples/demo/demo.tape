@@ -19,9 +19,9 @@ Enter
 Sleep 1s
 Show
 
-# Run blueprint init
+# Run bp init
 Sleep 500ms
-Type "blueprint init go-cli"
+Type "bp init go-cli"
 Sleep 500ms
 Enter
 Sleep 2s

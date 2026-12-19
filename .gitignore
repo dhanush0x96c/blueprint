@@ -7,7 +7,7 @@
 *.dll
 *.so
 *.dylib
-blueprint
+/bp
 
 # Nix build outputs
 result

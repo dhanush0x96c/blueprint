@@ -6,12 +6,12 @@ Complete command-line reference for Blueprint, the universal project scaffolding
 
 - [Global Options](#global-options)
 - [Commands](#commands)
-  - [blueprint init](#blueprint-init)
-  - [blueprint add](#blueprint-add)
-  - [blueprint list](#blueprint-list)
-  - [blueprint search](#blueprint-search)
-  - [blueprint version](#blueprint-version)
-  - [blueprint completion](#blueprint-completion)
+  - [bp init](#bp-init)
+  - [bp add](#bp-add)
+  - [bp list](#bp-list)
+  - [bp search](#bp-search)
+  - [bp version](#bp-version)
+  - [bp completion](#bp-completion)
 - [Configuration](#configuration)
 - [Template References](#template-references)
 - [Examples](#examples)
@@ -39,12 +39,12 @@ These flags are available for all commands:
 
 ## Commands
 
-### blueprint init
+### bp init
 
 Initialize a new project from a template.
 
 ```bash
-blueprint init <template-ref> [output-dir] [flags]
+bp init <template-ref> [output-dir] [flags]
 ```
 
 **Arguments:**
@@ -74,33 +74,33 @@ Variables can be targeted at different levels using the `--var` flag:
 
 ```bash
 # Interactive initialization
-blueprint init go-cli
+bp init go-cli
 
 # Remote template via short reference
-blueprint init github:username/repo
+bp init github:username/repo
 
 # Remote template pinned to a specific tag
-blueprint init github:username/repo@v0.2.9
+bp init github:username/repo@v0.2.9
 
 # Remote template via full URL
-blueprint init https://gitlab.com/username/repo
+bp init https://gitlab.com/username/repo
 
 # Non-interactive with scoped variables
-blueprint init go-api --yes \
+bp init go-api --yes \
   --var app_name=my-service \
   --var go-database-postgres:port=5432
 
 # Custom output directory
-blueprint init python-api-fastapi ./backend
+bp init python-api-fastapi ./backend
 
 # Force-enable specific addons
-blueprint init go-cli --include go-testing
+bp init go-cli --include go-testing
 
 # Dry run to preview
-blueprint init node-api-express --dry-run
+bp init node-api-express --dry-run
 
 # Skip confirmation on overwrite
-blueprint init go-cli existing-dir --force
+bp init go-cli existing-dir --force
 ```
 
 **Interactive Prompts:**
@@ -114,14 +114,14 @@ Press `Ctrl+C` at any prompt to cancel safely.
 
 ---
 
-### blueprint add
+### bp add
 
 > **Status: Not yet implemented**
 
 Add addons to an existing project.
 
 ```bash
-blueprint add <template-name> [flags]
+bp add <template-name> [flags]
 ```
 
 **Arguments:**
@@ -142,23 +142,23 @@ blueprint add <template-name> [flags]
 
 ```bash
 # Add testing to current project
-blueprint add go-testing
+bp add go-testing
 
 # Add Docker configuration
-blueprint add docker
+bp add docker
 
 # Add multiple addons
-blueprint add go-logging
-blueprint add go-database-postgres
+bp add go-logging
+bp add go-database-postgres
 
 # Add to specific directory
-blueprint add node-linting --target ./backend
+bp add node-linting --target ./backend
 
 # Non-interactive mode
-blueprint add ci-github-actions --yes
+bp add ci-github-actions --yes
 
 # Preview changes
-blueprint add go-config --dry-run
+bp add go-config --dry-run
 ```
 
 **Conflict Resolution:**
@@ -172,12 +172,12 @@ When files already exist:
 
 ---
 
-### blueprint list
+### bp list
 
 List available templates.
 
 ```bash
-blueprint list [projects|addons] [flags]
+bp list [projects|addons] [flags]
 ```
 
 **Subcommands:**
@@ -197,22 +197,22 @@ blueprint list [projects|addons] [flags]
 
 ```bash
 # List only project templates
-blueprint list projects
+bp list projects
 
 # List only builtin templates
-blueprint list addons --source builtin
+bp list addons --source builtin
 
 # List user-defined addons
-blueprint list addons --source user
+bp list addons --source user
 
 # Quiet output for scripting
-blueprint list projects --quiet
+bp list projects --quiet
 
 # Filter by tags
-blueprint list addons --tags testing,database
+bp list addons --tags testing,database
 
 # Combine filters
-blueprint list addons --source builtin --tags docker,ci-cd
+bp list addons --source builtin --tags docker,ci-cd
 ```
 
 **Output Format:**
@@ -235,7 +235,7 @@ USER
 **Quiet Output:**
 
 ```bash
-$ blueprint list projects --quiet
+$ bp list projects --quiet
 go-cli
 go-api
 node-api-express
@@ -244,14 +244,14 @@ company-api
 
 ---
 
-### blueprint search
+### bp search
 
 > **Status: Not yet implemented**
 
 Search templates by name, tags, or language.
 
 ```bash
-blueprint search <query> [flags]
+bp search <query> [flags]
 ```
 
 **Arguments:**
@@ -271,19 +271,19 @@ blueprint search <query> [flags]
 
 ```bash
 # Search for API templates
-blueprint search api
+bp search api
 
 # Search with language filter
-blueprint search database --language go
+bp search database --language go
 
 # Search by tags
-blueprint search --tags rest,http
+bp search --tags rest,http
 
 # Search Go testing addons
-blueprint search test --language go --type addon
+bp search test --language go --type addon
 
 # Fuzzy matching (automatically applied)
-blueprint search "web api"
+bp search "web api"
 ```
 
 **Search Algorithm:**
@@ -296,12 +296,12 @@ blueprint search "web api"
 
 ---
 
-### blueprint version
+### bp version
 
 Display version information.
 
 ```bash
-blueprint version
+bp version
 ```
 
 The version command uses the global `--verbose` flag to control output detail.
@@ -310,10 +310,10 @@ The version command uses the global `--verbose` flag to control output detail.
 
 ```bash
 # Basic version
-blueprint version
+bp version
 
 # Detailed version with build info
-blueprint version --verbose
+bp version --verbose
 ```
 
 **Output:**
@@ -334,12 +334,12 @@ Build Date: 2024-02-15T10:30:00Z
 
 ---
 
-### blueprint completion
+### bp completion
 
 Generate shell completion scripts.
 
 ```bash
-blueprint completion <shell>
+bp completion <shell>
 ```
 
 **Arguments:**
@@ -350,16 +350,16 @@ blueprint completion <shell>
 
 ```bash
 # Bash
-blueprint completion bash > /etc/bash_completion.d/blueprint
+bp completion bash > /etc/bash_completion.d/bp
 
 # Zsh
-blueprint completion zsh > "${fpath[1]}/_blueprint"
+bp completion zsh > "${fpath[1]}/_bp"
 
 # Fish
-blueprint completion fish > ~/.config/fish/completions/blueprint.fish
+bp completion fish > ~/.config/fish/completions/bp.fish
 
 # PowerShell
-blueprint completion powershell > blueprint.ps1
+bp completion powershell > bp.ps1
 ```
 
 **Setup Instructions:**
@@ -367,22 +367,22 @@ blueprint completion powershell > blueprint.ps1
 **Bash:**
 
 ```bash
-echo 'source <(blueprint completion bash)' >> ~/.bashrc
+echo 'source <(bp completion bash)' >> ~/.bashrc
 ```
 
 **Zsh:**
 
 ```bash
-echo 'source <(blueprint completion zsh)' >> ~/.zshrc
+echo 'source <(bp completion zsh)' >> ~/.zshrc
 # Or for Oh My Zsh users:
 mkdir -p ~/.oh-my-zsh/completions
-blueprint completion zsh > ~/.oh-my-zsh/completions/_blueprint
+bp completion zsh > ~/.oh-my-zsh/completions/_bp
 ```
 
 **Fish:**
 
 ```bash
-blueprint completion fish > ~/.config/fish/completions/blueprint.fish
+bp completion fish > ~/.config/fish/completions/bp.fish
 ```
 
 ---
@@ -420,10 +420,10 @@ Templates are resolved using unique references (`Ref`). While template names mig
 
 ```bash
 # Pin to a specific release tag
-blueprint init github:username/repo@v0.2.9
+bp init github:username/repo@v0.2.9
 
 # Pin via full URL
-blueprint init https://github.com/username/repo@v1.0.0
+bp init https://github.com/username/repo@v1.0.0
 ```
 
 Each `(url, tag)` pair is cached independently, so different tagged versions of the same repository coexist safely in the local cache.
@@ -444,39 +444,39 @@ Each `(url, tag)` pair is cached independently, so different tagged versions of 
 
 ```bash
 # Initialize with interactive prompts
-blueprint init go-cli
+bp init go-cli
 
 # Add testing framework
 cd my-app
-blueprint add go-testing
+bp add go-testing
 
 # Add configuration management
-blueprint add go-config
+bp add go-config
 
 # Add logging
-blueprint add go-logging
+bp add go-logging
 ```
 
 **Create a Go API with database:**
 
 ```bash
 # Initialize API project
-blueprint init go-api user-service \
+bp init go-api user-service \
   --var port=8080
 
 cd user-service
 
 # Add PostgreSQL support
-blueprint add go-database-postgres
+bp add go-database-postgres
 
 # Add Docker configuration
-blueprint add docker
+bp add docker
 
 # Add GitHub Actions CI
-blueprint add ci-github-actions
+bp add ci-github-actions
 
 # Add monitoring
-blueprint add prometheus
+bp add prometheus
 ```
 
 **Non-interactive scripting:**
@@ -485,7 +485,7 @@ blueprint add prometheus
 #!/bin/bash
 # Automated project setup
 
-blueprint init go-api ./services/inventory \
+bp init go-api ./services/inventory \
   --yes \
   --var port=3000 \
   --include go-testing \
@@ -493,9 +493,9 @@ blueprint init go-api ./services/inventory \
 
 cd services/inventory
 
-blueprint add go-database-postgres --yes
-blueprint add docker --yes --force
-blueprint add ci-github-actions --yes
+bp add go-database-postgres --yes
+bp add docker --yes --force
+bp add ci-github-actions --yes
 
 go mod tidy
 git init
@@ -507,16 +507,16 @@ git commit -m "Initial commit via Blueprint"
 
 ```bash
 # Find all Go API templates
-blueprint search api --language go
+bp search api --language go
 
 # List all database addons
-blueprint search database --type addon
+bp search database --type addon
 
 # Preview what a template includes
-blueprint init go-api --dry-run
+bp init go-api --dry-run
 
 # See all project templates
-blueprint list projects
+bp list projects
 ```
 
 ---
@@ -535,7 +535,7 @@ _Note: Exit codes `4` (validation failed), `5` (filesystem error), and `130` (in
 Use exit codes in scripts:
 
 ```bash
-if ! blueprint init go-cli --yes; then
+if ! bp init go-cli --yes; then
     echo "Failed to initialize project"
     exit 1
 fi
@@ -545,16 +545,16 @@ fi
 
 ## Getting Help
 
-- `blueprint --help` - Show available commands
-- `blueprint <command> --help` - Show command-specific help
-- `blueprint <command> <subcommand> --help` - Show subcommand help
+- `bp --help` - Show available commands
+- `bp <command> --help` - Show command-specific help
+- `bp <command> <subcommand> --help` - Show subcommand help
 
 **Quick References:**
 
 ```bash
-blueprint init --help          # Init command help
-blueprint add -h               # Short help flag
-blueprint search --help        # Search syntax
+bp init --help          # Init command help
+bp add -h               # Short help flag
+bp search --help        # Search syntax
 ```
 
 ---
@@ -565,17 +565,17 @@ blueprint search --help        # Search syntax
 
 ```bash
 # ~/.bashrc or ~/.zshrc
-alias bpi='blueprint init'
-alias bpa='blueprint add'
-alias bpl='blueprint list'
-alias bps='blueprint search'
+alias bpi='bp init'
+alias bpa='bp add'
+alias bpl='bp list'
+alias bps='bp search'
 ```
 
 **Find Template Before Init:**
 
 ```bash
 # Search, then use fzf to select
-blueprint search api | fzf | awk '{print $2}' | xargs blueprint init
+bp search api | fzf | awk '{print $2}' | xargs bp init
 ```
 
 **Preview Multiple Templates:**
@@ -583,7 +583,7 @@ blueprint search api | fzf | awk '{print $2}' | xargs blueprint init
 ```bash
 for template in go-cli go-api node-api-express; do
     echo "=== $template ==="
-    blueprint init $template --dry-run
+    bp init $template --dry-run
 done
 ```
 
@@ -597,7 +597,7 @@ addons=(
 )
 
 for addon in "${addons[@]}"; do
-    blueprint add "$addon" --yes
+    bp add "$addon" --yes
 done
 ```
 
@@ -607,10 +607,10 @@ Use scoped variables to avoid name collisions or to target specific nodes in a c
 
 ```bash
 # Target a specific template by name
-blueprint init go-api --var go-database-postgres:port=5432
+bp init go-api --var go-database-postgres:port=5432
 
 # Target a specific node ID (useful if the same template is included multiple times)
-blueprint init complex-project --var #node-1:port=8080 --var #node-2:port=9090
+bp init complex-project --var #node-1:port=8080 --var #node-2:port=9090
 ```
 
 ---
@@ -621,13 +621,13 @@ blueprint init complex-project --var #node-1:port=8080 --var #node-2:port=9090
 
 ```bash
 # List available project templates
-blueprint list projects
+bp list projects
 
 # Or list all types
-blueprint list addons
+bp list addons
 
 # Search by name
-blueprint search <name>
+bp search <name>
 
 # Check template directory
 echo $BLUEPRINT_TEMPLATES_DIR
@@ -641,27 +641,27 @@ ls -la ~/.config/blueprint/templates/
 ls -ld ./output-dir
 
 # Use sudo only if necessary
-sudo blueprint init go-cli /opt/my-app
+sudo bp init go-cli /opt/my-app
 ```
 
 **Conflict resolution:**
 
 ```bash
 # Preview changes first
-blueprint add go-testing --dry-run
+bp add go-testing --dry-run
 
 # Force overwrite if confident
-blueprint add go-testing --force
+bp add go-testing --force
 
 # Or handle conflicts interactively
-blueprint add go-testing  # prompts for each conflict
+bp add go-testing  # prompts for each conflict
 ```
 
 **Variables not set:**
 
 ```bash
 # Use --var flag
-blueprint init go-cli --var app_name=myapp
+bp init go-cli --var app_name=myapp
 ```
 
 ---

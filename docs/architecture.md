@@ -8,7 +8,7 @@ Blueprint is a Go CLI structured around a single core principle: **everything is
 
 ```mermaid
 flowchart TD
-    Main["main.go"] --> Cmd["cmd (Cobra CLI)"]
+    Main["cmd/bp/main.go"] --> Cmd["cmd (Cobra CLI)"]
     Cmd --> Config["internal/config"]
     Cmd --> App["internal/app.Context"]
     App --> Catalog["internal/catalog"]
@@ -29,7 +29,7 @@ flowchart TD
 
 ## Entrypoint & Runtime Wiring
 
-1. `main.go` calls `cmd.Execute()`, which builds the Cobra root command (`cmd.NewRootCmd()`), runs it, formats any error with `ui.RenderError`, and exits with `ui.ExitCode`.
+1. `cmd/bp/main.go` calls `cmd.Execute()`, which builds the Cobra root command (`cmd.NewRootCmd()`), runs it, formats any error with `ui.RenderError`, and exits with `ui.ExitCode`.
 2. `PersistentPreRunE` loads configuration via `config.Loader` in order: OS defaults -> config file -> environment variables (`BLUEPRINT_*`) -> CLI args.
    - Default config file: `<os.UserConfigDir()>/blueprint/config.yaml` (override with `--config` or `BLUEPRINT_CONFIG`; missing file is ignored).
    - Default directories: `templates_dir` at `<os.UserConfigDir()>/blueprint/templates` and `cache_dir` at `<os.UserCacheDir()>/blueprint` (override with `BLUEPRINT_TEMPLATES_DIR` / `BLUEPRINT_CACHE_DIR`).
@@ -70,7 +70,7 @@ Implemented subcommands:
 
 ## Core Execution Flows
 
-### Template Discovery (`blueprint list`)
+### Template Discovery (`bp list`)
 
 1. If a positional argument is given, `cli.ValidateTemplateTypeArg` validates `projects` or `addons`.
 2. `catalog.MultiSourceDiscoverer.Discover` iterates over matching sources (`--source`, case-insensitive) and calls `catalog.Discoverer.Discover` on each.
@@ -85,7 +85,7 @@ Implemented subcommands:
 - **`RemoteResolver`**: normalizes URLs, provider short-refs (`github:user/repo`, `gitlab:user/repo`), and bare host/path refs (`github.com/user/repo`). It strips optional `@tag` suffixes only from the path portion (preserving SSH userinfo `@`), validates schemes (`https`, `http`, `ssh`, `git`, `file`), and trims trailing `.git` so equivalent refs share one cache entry. `repoCache` performs a shallow (`Depth: 1`) `go-git` clone into `cacheDir/<sha256(url[@tag])>` and reuses it on subsequent runs.
 - **`FSResolver`**: discovers templates in a `catalog.Source` and matches `Metadata.Name == string(ref)`. Because `user` precedes `builtin`, local user templates override embedded ones with the same name.
 
-### Scaffolding Pipeline (`blueprint init`)
+### Scaffolding Pipeline (`bp init`)
 
 `scaffold.Scaffolder.Scaffold` executes five sequential stages:
 

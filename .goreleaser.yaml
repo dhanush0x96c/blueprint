@@ -5,8 +5,8 @@ before:
     - go mod tidy
 
 builds:
-  - main: ./main.go
-    binary: blueprint
+  - main: ./cmd/bp
+    binary: bp
     env:
       - CGO_ENABLED=0
     ldflags:

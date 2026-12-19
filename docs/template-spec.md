@@ -88,11 +88,11 @@ Both types share the same schema and are loaded, composed, and rendered by the s
 
 - **Validation:** Only `project` templates must define a single `string` variable with `role: project_name`. Addons cannot include projects, and only addon includes are rejected when duplicated at the same level.
 - **Output directory:** Non-root `project` templates are written into a subdirectory (`mount`, or their `project_name` if unset). Non-root `addon` templates always write directly into the parent directory (`mount` is ignored).
-- **Listing & UI:** `blueprint list` sorts `project` templates before `addon` templates, color-codes them differently, and filters by an optional positional argument (`projects` or `addons`).
+- **Listing & UI:** `bp list` sorts `project` templates before `addon` templates, color-codes them differently, and filters by an optional positional argument (`projects` or `addons`).
 
 ### 2.3 `description`
 
-- Short explanation displayed in `blueprint list`.
+- Short explanation displayed in `bp list`.
 
 ### 2.4 `tags`
 
@@ -162,12 +162,12 @@ includes:
 
 ### 4.1 Fields
 
-| Field                | Required | Description                                                                                                                                                                           |
-| -------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ref`                | Yes      | Template reference (local/builtin name, or remote ref such as `github:user/repo`, `gitlab:user/repo`, `host/path`, or `https`/`http`/`ssh`/`git`/`file` URL, with optional `@tag`)     |
-| `enabled_by_default` | No       | Default inclusion state (default: `false`)                                                                                                                                            |
-| `mount`              | No       | Subdirectory to place the included template (projects only)                                                                                                                           |
-| `inherits`           | No       | Mapping of parent variables to child variables                                                                                                                                        |
+| Field                | Required | Description                                                                                                                                                                        |
+| -------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ref`                | Yes      | Template reference (local/builtin name, or remote ref such as `github:user/repo`, `gitlab:user/repo`, `host/path`, or `https`/`http`/`ssh`/`git`/`file` URL, with optional `@tag`) |
+| `enabled_by_default` | No       | Default inclusion state (default: `false`)                                                                                                                                         |
+| `mount`              | No       | Subdirectory to place the included template (projects only)                                                                                                                        |
+| `inherits`           | No       | Mapping of parent variables to child variables                                                                                                                                     |
 
 ### 4.2 Resolution Rules
 

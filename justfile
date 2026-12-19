@@ -2,7 +2,7 @@
 # Run `just` or `just --list` to view all available commands.
 
 # Variables
-binary_name := "blueprint"
+binary_name := "bp"
 version := `git describe --tags --always --dirty 2>/dev/null || echo "dev"`
 commit := `git rev-parse --short HEAD 2>/dev/null || echo "unknown"`
 date := `date -u +%Y-%m-%dT%H:%M:%SZ`
@@ -17,25 +17,25 @@ default:
 # Development & Build
 # -----------------------------------------------------------------------------
 
-# Build the blueprint binary with version ldflags
+# Build the bp binary with version ldflags
 [group('build')]
 build:
-    go build -ldflags "{{ ldflags }}" -o {{ binary_name }} ./main.go
+    go build -ldflags "{{ ldflags }}" -o {{ binary_name }} ./cmd/bp
 
 # Verify compilation across all packages without producing binaries
 [group('build')]
 verify-build:
     go build ./...
 
-# Install the blueprint binary to GOBIN/GOPATH
+# Install the bp binary to GOBIN/GOPATH
 [group('build')]
 install:
-    go install -ldflags "{{ ldflags }}" .
+    go install -ldflags "{{ ldflags }}" ./cmd/bp
 
 # Run the CLI directly with arguments (e.g. `just run init go-cli`)
 [group('build')]
 run *args:
-    go run -ldflags "{{ ldflags }}" ./main.go {{ args }}
+    go run -ldflags "{{ ldflags }}" ./cmd/bp {{ args }}
 
 # Remove build artifacts and temporary test files
 [group('build')]

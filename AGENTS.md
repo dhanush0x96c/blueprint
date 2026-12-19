@@ -16,7 +16,7 @@ Module: `github.com/dhanush0x96c/blueprint` | Go 1.26.3
 
 ## Entrypoint
 
-`main.go` → `cmd.Execute()` → `cmd.NewRootCmd()` (Cobra)
+`cmd/bp/main.go` → `cmd.Execute()` → `cmd.NewRootCmd()` (Cobra)
 
 ## Key Packages
 
@@ -42,7 +42,7 @@ Module: `github.com/dhanush0x96c/blueprint` | Go 1.26.3
 Task runner: `just` (see `justfile` or run `just --list`)
 
 ```bash
-just build                       # build blueprint binary with version ldflags
+just build                       # build bp binary with version ldflags
 just test                        # run all tests
 just check                       # format, vet, lint, build, and test
 just lint                        # run golangci-lint

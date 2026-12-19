@@ -11,7 +11,7 @@ func renderTemplateNotFound(w io.Writer, err *template.NotFoundError) {
 	write(w, "✗ Template not found: %s\n", err.Ref)
 	writeln(w, "")
 	writeln(w, "Hint:")
-	writeln(w, "  Run `blueprint list` to see available templates.")
+	writeln(w, "  Run `bp list` to see available templates.")
 }
 
 func renderInvalidTemplateType(w io.Writer, err *cli.InvalidTemplateTypeError) {

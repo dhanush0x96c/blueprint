@@ -20,7 +20,7 @@ func NewRootCmd() *cobra.Command {
 	options := app.Options{}
 
 	cmd := &cobra.Command{
-		Use:           "blueprint",
+		Use:           "bp",
 		Short:         "Universal project scaffolding",
 		Long:          "Blueprint scaffolds projects from composable templates.",
 		SilenceErrors: true,

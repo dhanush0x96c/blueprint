@@ -48,7 +48,7 @@
               description = "Blueprint - composable project scaffolding tool";
               homepage = "https://github.com/dhanush0x96c/blueprint";
               license = licenses.mit;
-              mainProgram = "blueprint";
+              mainProgram = "bp";
             };
           };
         }
