@@ -117,7 +117,7 @@ flowchart LR
    - Destination paths (`dest`) are also evaluated as templates. Directories are walked recursively; `.tmpl` files are rendered with the suffix stripped, and all other files are copied verbatim.
 5. **Write Files** (`scaffold.Writer`):
    - In `--dry-run` mode, returns early without writing to disk.
-   - Otherwise traverses the tree: child `project` nodes write into `parentDir/<mount>` (or `parentDir/<project_name>`), while `addon` nodes share `parentDir`.
+   - Otherwise collects all rendered files across the tree with cleaned root-relative paths: child `project` nodes resolve under `parentDir/<mount>` (or `parentDir/<project_name>`), while `addon` nodes share `parentDir`. Duplicate destination paths return a conflict error before any files are written.
    - Creates directories (`0755`), writes files (`0644`), skips existing files unless `--force` is set, and returns `Written`, `Skipped`, and all `PostInit` commands collected via `tree.AllPostInit()` for `ui.RenderResult`.
 
 ## Error Handling & Exit Codes

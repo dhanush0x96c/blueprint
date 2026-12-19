@@ -145,49 +145,76 @@ func (s *Scaffolder) writeFiles(
 	outputDir string,
 	opts Options,
 ) ([]string, []string, error) {
-	written := make([]string, 0)
-	skipped := make([]string, 0)
-
 	if opts.DryRun {
 		// TODO: collect and report the files that would be written/skipped in dry-run mode
-		return written, skipped, nil
+		return make([]string, 0), make([]string, 0), nil
 	}
 
-	if err := s.writeNode(tree, renderResult, contexts, outputDir, opts, &written, &skipped); err != nil {
+	files, err := s.collectFiles(tree, renderResult, contexts)
+	if err != nil {
 		return nil, nil, err
 	}
 
-	return written, skipped, nil
+	writeResult, err := s.writer.WriteFiles(outputDir, files, opts.Overwrite)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return writeResult.Written, writeResult.Skipped, nil
 }
 
-func (s *Scaffolder) writeNode(
+func (s *Scaffolder) collectFiles(
+	tree *template.Node,
+	renderResult *template.RenderResult,
+	contexts template.RenderContexts,
+) ([]template.RenderedFile, error) {
+	var collected []template.RenderedFile
+	seen := make(map[string]string)
+
+	if err := s.collectNodeFiles(tree, renderResult, contexts, "", seen, &collected); err != nil {
+		return nil, err
+	}
+
+	return collected, nil
+}
+
+func (s *Scaffolder) collectNodeFiles(
 	node *template.Node,
 	renderResult *template.RenderResult,
 	contexts template.RenderContexts,
-	outputDir string,
-	opts Options,
-	written *[]string,
-	skipped *[]string,
+	relDir string,
+	seen map[string]string,
+	collected *[]template.RenderedFile,
 ) error {
-	files, ok := renderResult.Files[node.ID]
-	if ok {
-		writeResult, err := s.writer.WriteFiles(outputDir, files, opts.Overwrite)
-		if err != nil {
-			return err
+	source := fmt.Sprintf("%s (ID: %s)", node.Template.Name, node.ID)
+
+	for _, file := range renderResult.Files[node.ID] {
+		relPath := filepath.Clean(filepath.Join(relDir, file.Path))
+		if existing, exists := seen[relPath]; exists {
+			if existing == source {
+				// TODO: move same-node duplicate path validation to template validator (static) and renderer (dynamic).
+				return fmt.Errorf("file conflict on %q: produced multiple times by %s", relPath, source)
+			}
+			// TODO: handle merge conflicts between overlapping rendered files instead of returning an error.
+			return fmt.Errorf("file conflict on %q: produced by both %s and %s", relPath, existing, source)
 		}
-		*written = append(*written, writeResult.Written...)
-		*skipped = append(*skipped, writeResult.Skipped...)
+		seen[relPath] = source
+		*collected = append(*collected, template.RenderedFile{
+			Path:    relPath,
+			Content: file.Content,
+		})
 	}
 
 	for _, child := range node.Children {
-		childOutputDir, err := s.resolveNodeOutputDir(child, contexts, outputDir)
+		childRelDir, err := s.resolveNodeOutputDir(child, contexts, relDir)
 		if err != nil {
 			return err
 		}
-		if err := s.writeNode(child, renderResult, contexts, childOutputDir, opts, written, skipped); err != nil {
+		if err := s.collectNodeFiles(child, renderResult, contexts, childRelDir, seen, collected); err != nil {
 			return err
 		}
 	}
+
 	return nil
 }
 
