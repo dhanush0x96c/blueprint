@@ -23,6 +23,7 @@ Projects and addons share the exact same structure and are processed by the same
 - [4. Includes (Template Composition)](#4-includes-template-composition)
   - [4.1 Fields](#41-fields)
   - [4.2 Resolution Rules](#42-resolution-rules)
+  - [4.3 Mount and Inheritance](#43-mount-and-inheritance)
 - [5. Files](#5-files)
   - [5.1 Fields](#51-fields)
   - [5.2 File Processing](#52-file-processing)
@@ -30,8 +31,7 @@ Projects and addons share the exact same structure and are processed by the same
   - [5.4 Rendering Context](#54-rendering-context)
 - [6. Post-Init Commands](#6-post-init-commands)
 - [7. Validation Rules](#7-validation-rules)
-- [8. Execution Pipeline](#8-execution-pipeline)
-- [9. Design Principles](#9-design-principles)
+- [8. Design Principles](#8-design-principles)
 
 ---
 
@@ -56,41 +56,48 @@ layout.
 
 ## 2. Top-Level Fields
 
-Every `template.yaml` MUST define the following fields:
+Every `template.yaml` defines the following top-level metadata fields:
 
 ```yaml
 name: go-cli
 type: project|addon
 description: "Short human-readable description"
-tags: ["web", "api", "cli"] # optional
+tags: ["web", "api", "cli"]
 ```
+
+| Field         | Required | Description                                   |
+| ------------- | -------- | --------------------------------------------- |
+| `name`        | Yes      | Unique template identifier                    |
+| `type`        | Yes      | Template type (`project` or `addon`)          |
+| `description` | No       | Short human-readable description              |
+| `tags`        | No       | List of tags for categorization and discovery |
 
 ### 2.1 `name`
 
 - Unique within its namespace.
 - Lowercase, kebab-case recommended.
-- Must match directory name.
 
 ### 2.2 `type`
-
-Semantic only. Does NOT change behavior.
 
 Allowed values:
 
 - `project`
 - `addon`
 
-All types are processed identically by the engine.
+Both types share the same schema and are loaded, composed, and rendered by the same engine. However, `type` affects validation, output directory resolution, and listing:
+
+- **Validation:** Only `project` templates must define a single `string` variable with `role: project_name`. Addons cannot include projects, and only addon includes are rejected when duplicated at the same level.
+- **Output directory:** Non-root `project` templates are written into a subdirectory (`mount`, or their `project_name` if unset). Non-root `addon` templates always write directly into the parent directory (`mount` is ignored).
+- **Listing & UI:** `blueprint list` sorts `project` templates before `addon` templates, color-codes them differently, and filters by an optional positional argument (`projects` or `addons`).
 
 ### 2.3 `description`
 
-- Short explanation displayed in `blueprint list` and `blueprint search`.
+- Short explanation displayed in `blueprint list`.
 
 ### 2.4 `tags`
 
-- **Optional** list of tags for categorization and filtering.
+- List of tags for categorization and filtering.
 - Lowercase, kebab-case recommended.
-- Used for discovery and search.
 - Examples: `["web", "api", "cli", "microservice", "testing"]`
 
 ---
@@ -155,19 +162,19 @@ includes:
 
 ### 4.1 Fields
 
-| Field                | Required | Description                                                 |
-| -------------------- | -------- | ----------------------------------------------------------- |
-| `ref`                | Yes      | Template reference                                          |
-| `enabled_by_default` | No       | Default inclusion state (default: `false`)                  |
-| `mount`              | No       | Subdirectory to place the included template (projects only) |
-| `inherits`           | No       | Mapping of parent variables to child variables              |
+| Field                | Required | Description                                                                                                                                                                           |
+| -------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ref`                | Yes      | Template reference (local/builtin name, or remote ref such as `github:user/repo`, `gitlab:user/repo`, `host/path`, or `https`/`http`/`ssh`/`git`/`file` URL, with optional `@tag`)     |
+| `enabled_by_default` | No       | Default inclusion state (default: `false`)                                                                                                                                            |
+| `mount`              | No       | Subdirectory to place the included template (projects only)                                                                                                                           |
+| `inherits`           | No       | Mapping of parent variables to child variables                                                                                                                                        |
 
 ### 4.2 Resolution Rules
 
 - Includes are resolved recursively.
 - Cycles MUST be detected and rejected.
-- Variables from all included templates are merged.
-- File lists are concatenated.
+- Each node in the resolved template tree keeps its own isolated variable context; parent values are only passed to children explicitly listed in `inherits`.
+- Files are rendered and tracked per node, then written relative to that node's resolved output directory.
 
 ### 4.3 Mount and Inheritance
 
@@ -204,10 +211,10 @@ files:
 
 ### 5.1 Fields
 
-| Field  | Required | Description                                                 |
-| ------ | -------- | ----------------------------------------------------------- |
-| `src`  | Yes      | Source file or directory relative to template root          |
-| `dest` | Yes      | Output path relative to project root (can be a Go template) |
+| Field  | Required | Description                                                                         |
+| ------ | -------- | ----------------------------------------------------------------------------------- |
+| `src`  | Yes      | Source file or directory relative to template root                                  |
+| `dest` | Yes      | Output path relative to the node's resolved output directory (can be a Go template) |
 
 ### 5.2 File Processing
 
@@ -235,8 +242,7 @@ When `src` is a directory, Blueprint recursively processes all files within:
 ### 5.4 Rendering Context
 
 - Uses Go `text/template`.
-- All collected variables available in root context.
-- Includes share the same render context.
+- Each template node is rendered with its own isolated context containing its collected variables and any values inherited from its parent via `inherits`.
 
 #### Template Functions
 
@@ -279,37 +285,23 @@ Post-init commands from composed templates are collected in resolution order and
 A valid template MUST satisfy:
 
 - Required top-level fields present (`name`, `type`).
+- Required fields present on nested entries: variable (`name`, `prompt`, `type`), include (`ref`), file (`src`, `dest`), post-init (`command`).
 - `type` is one of `project`, `addon`.
-- `project` templates MUST have exactly one `project_name` role variable.
+- `project` templates MUST have exactly one `project_name` role variable, and it MUST be of type `string`.
+- Variable names MUST be unique within a template.
 - Addons MUST NOT include project templates.
 - Addons CANNOT be included twice at the same level.
 - No cyclic includes.
 - All referenced template paths exist.
 - All referenced `src` files exist.
-- Variable `options` are required for `select` and `multiselect` types.
-- Default values must match the variable `type`.
+- Variable `options` are required for `select` and `multiselect` types, forbidden for all other types, and must be non-empty and unique.
+- Default values must match the variable `type`, and for `select`/`multiselect` must be valid members of `options`.
 
 Validation occurs before any filesystem writes.
 
 ---
 
-## 8. Execution Pipeline
-
-Blueprint processes templates as follows:
-
-1. Load root template
-2. Resolve includes recursively
-3. Validate composition
-4. Collect variables
-5. Prompt user
-6. Render files
-7. Write filesystem
-
-This unified pipeline applies identically to projects and addons.
-
----
-
-## 9. Design Principles
+## 8. Design Principles
 
 The specification enforces:
 
@@ -319,7 +311,7 @@ The specification enforces:
 - Explicit validation
 - Zero hidden magic
 
-Blueprint does not distinguish between project and addon at engine level — only at semantic level.
+Projects and addons share the same schema and pipeline, with `type`-specific rules enforced explicitly during validation and output directory resolution.
 
 The result is a minimal, composable, and predictable scaffolding system aligned with the core design philosophy
 documented in the project.
