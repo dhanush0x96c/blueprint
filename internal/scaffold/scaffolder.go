@@ -188,14 +188,9 @@ func (s *Scaffolder) writeNode(
 	written *[]string,
 	skipped *[]string,
 ) error {
-	nodeOutputDir, err := s.resolveNodeOutputDir(node, contexts, outputDir)
-	if err != nil {
-		return err
-	}
-
 	files, ok := renderResult.Files[node.ID]
 	if ok {
-		writeResult, err := s.writer.WriteFiles(nodeOutputDir, files, opts.Overwrite)
+		writeResult, err := s.writer.WriteFiles(outputDir, files, opts.Overwrite)
 		if err != nil {
 			return err
 		}
@@ -204,7 +199,11 @@ func (s *Scaffolder) writeNode(
 	}
 
 	for _, child := range node.Children {
-		if err := s.writeNode(child, renderResult, contexts, nodeOutputDir, opts, written, skipped); err != nil {
+		childOutputDir, err := s.resolveNodeOutputDir(child, contexts, outputDir)
+		if err != nil {
+			return err
+		}
+		if err := s.writeNode(child, renderResult, contexts, childOutputDir, opts, written, skipped); err != nil {
 			return err
 		}
 	}
@@ -216,10 +215,6 @@ func (s *Scaffolder) resolveNodeOutputDir(
 	contexts template.RenderContexts,
 	parentDir string,
 ) (string, error) {
-	if node.IsRootNode() {
-		return parentDir, nil
-	}
-
 	if node.Template.Type != template.TypeProject {
 		return parentDir, nil
 	}
