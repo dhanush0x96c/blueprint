@@ -3,7 +3,7 @@
 ## Project
 
 Go CLI tool for universal project scaffolding via composable YAML templates.  
-Module: `github.com/dhanush0x96c/blueprint` | Go 1.26.3
+Module: `github.com/dhanush0x96c/blueprint` | Go 1.26
 
 ## Documentation
 
