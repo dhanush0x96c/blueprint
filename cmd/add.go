@@ -11,8 +11,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// TODO: add tests for bp add and addon scaffolding behavior.
-
 // NewAddCmd creates the add command.
 func NewAddCmd(appCtx *app.Context) *cobra.Command {
 	var (
