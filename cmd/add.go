@@ -6,6 +6,7 @@ import (
 	"github.com/dhanush0x96c/blueprint/internal/app"
 	"github.com/dhanush0x96c/blueprint/internal/scaffold"
 	"github.com/dhanush0x96c/blueprint/internal/template"
+	"github.com/dhanush0x96c/blueprint/internal/template/engine"
 	"github.com/dhanush0x96c/blueprint/internal/ui"
 	"github.com/spf13/cobra"
 )
@@ -49,10 +50,17 @@ func NewAddCmd(appCtx *app.Context) *cobra.Command {
 				return err
 			}
 
-			// TODO: validate that the template is of type addon before prompting or scaffolding.
-			scaffolder := scaffold.NewScaffolder(appCtx.Resolver)
-			result, err := scaffolder.Scaffold(scaffold.Options{
-				TemplateRef:     template.Ref(templateName),
+			eng := engine.NewEngine(appCtx.Resolver)
+			loaded, err := eng.LoadTemplate(template.Ref(templateName))
+			if err != nil {
+				return fmt.Errorf("add template %q: %w", templateName, err)
+			}
+			if loaded.Template.Type != template.TypeAddon {
+				return fmt.Errorf("add template %q: template is of type %q, expected %q", templateName, loaded.Template.Type, template.TypeAddon)
+			}
+
+			scaffolder := scaffold.NewScaffolder(eng)
+			result, err := scaffolder.Scaffold(loaded, scaffold.Options{
 				OutputDir:       target,
 				Variables:       parsedVars,
 				EnabledIncludes: enabledIncludes,

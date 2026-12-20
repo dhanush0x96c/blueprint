@@ -7,7 +7,6 @@ import (
 
 	"github.com/dhanush0x96c/blueprint/internal/prompt"
 	"github.com/dhanush0x96c/blueprint/internal/template"
-	"github.com/dhanush0x96c/blueprint/internal/template/composer"
 	"github.com/dhanush0x96c/blueprint/internal/template/engine"
 	"github.com/dhanush0x96c/blueprint/internal/vars"
 )
@@ -19,10 +18,10 @@ type Scaffolder struct {
 	writer       *Writer
 }
 
-// NewScaffolder creates a new scaffolder with the given template resolver.
-func NewScaffolder(resolver composer.Resolver) *Scaffolder {
+// NewScaffolder creates a new scaffolder with the given template engine.
+func NewScaffolder(eng *engine.Engine) *Scaffolder {
 	return &Scaffolder{
-		engine:       engine.NewEngine(resolver),
+		engine:       eng,
 		promptEngine: prompt.NewEngine(),
 		writer:       NewWriter(),
 	}
@@ -30,7 +29,6 @@ func NewScaffolder(resolver composer.Resolver) *Scaffolder {
 
 // Options contains options for scaffolding
 type Options struct {
-	TemplateRef     template.Ref    // Template reference to scaffold
 	OutputDir       string          // Output directory for scaffolded files
 	Variables       vars.Variables  // Pre-provided variables
 	EnabledIncludes map[string]bool // Pre-selected includes (skip prompt)
@@ -45,9 +43,9 @@ type Result struct {
 	PostInitCmds []template.PostInit // Post-init commands to run
 }
 
-// Scaffold performs the complete scaffolding operation
-func (s *Scaffolder) Scaffold(opts Options) (*Result, error) {
-	tree, err := s.resolveTemplateTree(opts)
+// Scaffold performs the complete scaffolding operation for a loaded root template.
+func (s *Scaffolder) Scaffold(loaded *template.LoadedTemplate, opts Options) (*Result, error) {
+	tree, err := s.resolveTemplateTree(loaded, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -91,16 +89,20 @@ func (s *Scaffolder) Scaffold(opts Options) (*Result, error) {
 	}, nil
 }
 
-func (s *Scaffolder) resolveTemplateTree(opts Options) (*template.Node, error) {
+func (s *Scaffolder) resolveTemplateTree(loaded *template.LoadedTemplate, opts Options) (*template.Node, error) {
 	confirm := confirmDefaultIncludes
 	if opts.Interactive {
 		confirm = s.promptEngine.PromptIncludes
 	}
 	confirm = withIncludeOverrides(opts.EnabledIncludes, confirm)
 
-	tree, err := s.engine.GetFullTree(opts.TemplateRef, confirm)
+	tree, err := s.engine.Compose(loaded, confirm)
 	if err != nil {
 		return nil, err
+	}
+
+	if err := s.engine.ValidateTree(tree); err != nil {
+		return nil, fmt.Errorf("validation failed: %w", err)
 	}
 
 	return tree, nil

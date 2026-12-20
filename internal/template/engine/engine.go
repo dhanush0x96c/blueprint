@@ -2,7 +2,6 @@
 package engine
 
 import (
-	"fmt"
 	"io/fs"
 
 	"github.com/dhanush0x96c/blueprint/internal/template"
@@ -60,26 +59,6 @@ func (e *Engine) Compose(loaded *template.LoadedTemplate, confirm template.Confi
 // RenderNode renders all files from a template tree with the given contexts.
 func (e *Engine) RenderNode(node *template.Node, contexts template.RenderContexts) (*template.RenderResult, error) {
 	return e.renderer.RenderAll(node, contexts)
-}
-
-// GetFullTree loads a template, resolves all includes using the provided confirm function,
-// and validates the resulting tree.
-func (e *Engine) GetFullTree(ref template.Ref, confirm template.ConfirmIncludes) (*template.Node, error) {
-	loaded, err := e.LoadTemplate(ref)
-	if err != nil {
-		return nil, fmt.Errorf("failed to load template: %w", err)
-	}
-
-	tree, err := e.composer.Compose(loaded, confirm)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := e.ValidateTree(tree); err != nil {
-		return nil, fmt.Errorf("validation failed: %w", err)
-	}
-
-	return tree, nil
 }
 
 // ValidateTree recursively validates a template tree.

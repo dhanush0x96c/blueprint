@@ -122,6 +122,20 @@ func TestNewInitCmd_TemplateNotFound(t *testing.T) {
 	assert.Contains(t, err.Error(), "nonexistent")
 }
 
+func TestNewInitCmd_RejectsAddonTemplate(t *testing.T) {
+	appCtx, base := buildInitApp(t)
+
+	addonTmpl := testutil.NewTemplate("my-addon",
+		testutil.WithType(template.TypeAddon),
+		testutil.WithDescription("An addon template"),
+	)
+	testutil.WriteTemplateStruct(t, filepath.Join(base, "addons", "my-addon"), addonTmpl)
+
+	_, _, err := executeInitCmd(t, appCtx, "my-addon", t.TempDir(), "--yes")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), `template is of type "addon", expected "project"`)
+}
+
 func TestNewInitCmd_DryRun(t *testing.T) {
 	appCtx, _ := buildInitApp(t)
 	appCtx.Options.DryRun = true

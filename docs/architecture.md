@@ -88,19 +88,18 @@ Implemented subcommands:
 
 ### Scaffolding Pipeline (`bp init` / `bp add`)
 
-`scaffold.Scaffolder.Scaffold` executes five sequential stages:
+`cmd/init.go` and `cmd/add.go` create an `engine.Engine`, load the root template via `engine.LoadTemplate`, verify its `Type` (`project` for `init`, `addon` for `add`) before any prompts or scaffolding run, and pass both the engine and loaded template to `scaffold.NewScaffolder` / `Scaffolder.Scaffold`. Then `Scaffolder.Scaffold` executes five sequential stages:
 
 ```mermaid
 flowchart LR
-    Resolve["1. Resolve & Compose"] --> Vars["2. Collect Variables"]
+    Compose["1. Compose & Validate"] --> Vars["2. Collect Variables"]
     Vars --> Dir["3. Validate Output Dir"]
     Dir --> Render["4. Render Tree"]
     Render --> Write["5. Write Files"]
 ```
 
-1. **Resolve & Compose** (`engine.GetFullTree`):
-   - Loads the root template via `Resolver` + `loader.Load`.
-   - `composer.Compose` recursively resolves `includes`, calling `ConfirmIncludes`: `prompt.Engine.PromptIncludes` in interactive mode, or `EnabledByDefault` overlaid with `--include`/`--exclude` when `--yes` is set.
+1. **Compose & Validate** (`engine.Compose` + `engine.ValidateTree`):
+   - `composer.Compose` recursively resolves `includes` for the loaded root template, calling `ConfirmIncludes`: `prompt.Engine.PromptIncludes` in interactive mode, or `EnabledByDefault` overlaid with `--include`/`--exclude` when `--yes` is set.
    - Assigns deterministic tree node IDs (`"0"` for root, `"0.0"`, `"0.1"`, ... for children), rejects circular dependencies by tracking the ancestor stack, and attaches `Mount` and `Inherits` metadata to each child node.
    - `validator.ValidateTree` checks struct tags, variable definitions and defaults, exactly one `string` variable with `role: project_name` per `project`, existence of declared `src` files, no addon-including-project, and no duplicate addons at the same level.
 2. **Collect Variables** (`variablePipeline.Collect`):
