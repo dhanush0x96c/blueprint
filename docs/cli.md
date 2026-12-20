@@ -34,6 +34,7 @@ These flags are available for all commands:
 - `BLUEPRINT_CONFIG` - Path to configuration file
 - `BLUEPRINT_TEMPLATES_DIR` - Custom template directory location
 - `BLUEPRINT_CACHE_DIR` - Custom cache directory for cloned remote templates
+- `GITHUB_TOKEN` - Optional GitHub personal access token for higher API rate limits when using `bp search`
 
 ---
 
@@ -242,51 +243,60 @@ company-api
 
 > **Status: Not yet implemented**
 
-Search templates by name, tags, or language.
+Search remote template repositories on GitHub. Only remote templates are searched; use [`bp list`](#bp-list) to inspect local and builtin templates.
 
 ```bash
-bp search <query> [flags]
+bp search [<query>] [flags]
 ```
+
+With no query, Blueprint returns the first 30 matching template repositories sorted by stars.
+
+**Discovery Convention:**
+
+Blueprint queries GitHub repositories tagged with the `bp-template` topic. Repositories may also add `bp-project` or `bp-addon` so users can filter by template type. See [Template Naming Conventions](template-naming.md#github-discovery-topics) for details.
 
 **Arguments:**
 
-- `<query>` - Search term (matches name, description, tags)
+- `<query>` - Optional search query (matches repository name, description, and README/topics on GitHub)
 
 **Flags:**
 
 ```text
---language string        Filter by language
---type string            Filter by type (project, addon)
---tags stringArray       Filter by tags
---format string          Output format: table, json (default: table)
+--limit, -l int          Maximum number of repositories to fetch (default: 30)
+--sort string            Sort fetched repositories: stars, updated, best-match (default: best-match; stars when no query is given)
+--owner strings          Filter results by repository owner or organization
+--type string            Filter by template type: project, addon (matches bp-project / bp-addon topic)
+--tags stringSlice       Filter by additional GitHub topics (comma-separated, matches ALL specified topics)
+--web, -w                Open the search query in your default web browser
 ```
+
+> **Note:** `--type` and `--tags` filter solely on GitHub repository topics. Blueprint does not read or validate `template.yaml` during remote search. Unlike `bp list --tags` (which matches ANY tag), GitHub topic filters require repositories to match ALL specified `--tags`.
+
+**Authentication:**
+
+Requests are unauthenticated by default. If `GITHUB_TOKEN` is set in the environment, Blueprint sends it to GitHub to increase API rate limits.
 
 **Examples:**
 
 ```bash
+# List top remote templates by stars
+bp search
+
 # Search for API templates
 bp search api
 
-# Search with language filter
-bp search database --language go
+# Fetch up to 50 templates sorted by stars
+bp search --limit 50 --sort stars
 
-# Search by tags
-bp search --tags rest,http
+# Filter by template type and owner
+bp search --type addon --owner my-org
 
-# Search Go testing addons
-bp search test --language go --type addon
+# Filter by tags
+bp search web --tags go,rest
 
-# Fuzzy matching (automatically applied)
-bp search "web api"
+# Open search results in the browser
+bp search api --web
 ```
-
-**Search Algorithm:**
-
-- Fuzzy matching on template names
-- Full-text search in descriptions
-- Tag matching (exact)
-- Language filtering (exact)
-- Results ranked by relevance
 
 ---
 
@@ -497,20 +507,17 @@ git add .
 git commit -m "Initial commit via Blueprint"
 ```
 
-**Search and explore:**
+**List and explore:**
 
 ```bash
-# Find all Go API templates
-bp search api --language go
-
-# List all database addons
-bp search database --type addon
-
 # Preview what a template includes
 bp init go-api --dry-run
 
 # See all project templates
 bp list projects
+
+# Filter addons by tag
+bp list addons --tags database
 ```
 
 ---
@@ -548,7 +555,7 @@ fi
 ```bash
 bp init --help          # Init command help
 bp add -h               # Short help flag
-bp search --help        # Search syntax
+bp list --help          # List command help
 ```
 
 ---
@@ -562,14 +569,6 @@ bp search --help        # Search syntax
 alias bpi='bp init'
 alias bpa='bp add'
 alias bpl='bp list'
-alias bps='bp search'
-```
-
-**Find Template Before Init:**
-
-```bash
-# Search, then use fzf to select
-bp search api | fzf | awk '{print $2}' | xargs bp init
 ```
 
 **Preview Multiple Templates:**
@@ -619,9 +618,6 @@ bp list projects
 
 # Or list all types
 bp list addons
-
-# Search by name
-bp search <name>
 
 # Check template directory
 echo $BLUEPRINT_TEMPLATES_DIR

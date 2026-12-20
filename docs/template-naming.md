@@ -15,6 +15,7 @@ predictability, discoverability, and long‑term scalability across builtin and 
 - [Language Positioning](#language-positioning)
 - [When to Omit Variants](#when-to-omit-variants)
 - [Addons](#addons)
+- [GitHub Discovery Topics](#github-discovery-topics)
 - [Reserved Patterns](#reserved-patterns)
 - [Stability Rules](#stability-rules)
 - [Examples (Canonical v1 Set)](#examples-canonical-v1-set)
@@ -182,6 +183,21 @@ docker
 ci-github-actions
 license-mit
 ```
+
+---
+
+## GitHub Discovery Topics
+
+To make a remote template repository discoverable by `bp search`, add the `bp-template` topic on GitHub.
+
+- **Required:** `bp-template` — marks the repository as a Blueprint template.
+- **Optional:**
+  - `bp-project` — marks the template as a project template (matched by `bp search --type project`).
+  - `bp-addon` — marks the template as an addon template (matched by `bp search --type addon`).
+
+Additional topics (such as language or framework names like `go`, `fastapi`, or `docker`) can be used for filtering with `bp search --tags`.
+
+> **Note:** `bp search` filters solely on GitHub repository topics and does not read `template.yaml`. Keep repository topics aligned with `type` and `tags` in `template.yaml` so remote search results stay accurate.
 
 ---
 
