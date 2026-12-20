@@ -22,7 +22,7 @@ Module: `github.com/dhanush0x96c/blueprint` | Go 1.26.3
 
 | Package                       | Role                                                                                            |
 | ----------------------------- | ----------------------------------------------------------------------------------------------- |
-| `cmd/`                        | Cobra commands: `init`, `list`, `version`                                                       |
+| `cmd/`                        | Cobra commands: `init`, `add`, `list`, `version`                                                |
 | `internal/app/context.go`     | DI wiring: Config, Discoverer, ChainResolver                                                    |
 | `internal/scaffold/`          | Orchestrates: resolve tree → collect vars → render → write                                      |
 | `internal/template/`          | Core models, node methods; subpackages: `validator`, `loader`, `composer`, `renderer`, `engine` |

@@ -91,7 +91,7 @@ For the full template format, see the [Template Specification](docs/template-spe
 
 ## Project Status
 
-🚧 **Blueprint is in active development.** Some features documented in the CLI reference (such as `bp add` and `bp search`) have not yet been implemented. The core scaffolding workflow — `bp init` with interactive prompts, template composition, remote templates, and file rendering — is fully functional.
+🚧 **Blueprint is in active development.** Some features documented in the CLI reference (such as `bp search`) have not yet been implemented. The core scaffolding workflow — `bp init` and `bp add` with interactive prompts, template composition, remote templates, and file rendering — is fully functional.
 
 If the project interests you, consider starring or watching the repository to follow progress.
 
