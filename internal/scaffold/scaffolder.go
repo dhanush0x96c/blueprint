@@ -92,14 +92,11 @@ func (s *Scaffolder) Scaffold(opts Options) (*Result, error) {
 }
 
 func (s *Scaffolder) resolveTemplateTree(opts Options) (*template.Node, error) {
-	var confirm template.ConfirmIncludes
+	confirm := confirmDefaultIncludes
 	if opts.Interactive {
-		// FIXME: respect opts.EnabledIncludes (--include/--exclude) in interactive mode
-		// by locking in flag overrides and prompting only for undecided addons.
 		confirm = s.promptEngine.PromptIncludes
-	} else {
-		confirm = s.confirmIncludesFromOptions(opts.EnabledIncludes)
 	}
+	confirm = withIncludeOverrides(opts.EnabledIncludes, confirm)
 
 	tree, err := s.engine.GetFullTree(opts.TemplateRef, confirm)
 	if err != nil {
@@ -109,21 +106,47 @@ func (s *Scaffolder) resolveTemplateTree(opts Options) (*template.Node, error) {
 	return tree, nil
 }
 
-func (s *Scaffolder) confirmIncludesFromOptions(enabledIncludes map[string]bool) template.ConfirmIncludes {
+func confirmDefaultIncludes(includes []template.Include) ([]template.Include, error) {
+	var enabled []template.Include
+	for _, inc := range includes {
+		if inc.EnabledByDefault {
+			enabled = append(enabled, inc)
+		}
+	}
+	return enabled, nil
+}
+
+func withIncludeOverrides(
+	enabledIncludes map[string]bool,
+	next template.ConfirmIncludes,
+) template.ConfirmIncludes {
+	if len(enabledIncludes) == 0 {
+		return next
+	}
+
 	return func(includes []template.Include) ([]template.Include, error) {
-		var enabled []template.Include
+		var enabled, undecided []template.Include
 		for _, inc := range includes {
-			isEnabled := inc.EnabledByDefault
-			if enabledIncludes != nil {
-				if val, ok := enabledIncludes[inc.Ref]; ok {
-					isEnabled = val
-				}
+			val, ok := enabledIncludes[inc.Ref]
+			if !ok {
+				undecided = append(undecided, inc)
+				continue
 			}
-			if isEnabled {
+			if val {
 				enabled = append(enabled, inc)
 			}
 		}
-		return enabled, nil
+
+		if len(undecided) == 0 {
+			return enabled, nil
+		}
+
+		chosen, err := next(undecided)
+		if err != nil {
+			return nil, err
+		}
+
+		return append(enabled, chosen...), nil
 	}
 }
 
