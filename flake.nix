@@ -81,6 +81,7 @@
               git
 
               # Demo & terminal recording
+              bash
               vhs
               bat
               eza
