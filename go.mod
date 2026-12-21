@@ -3,7 +3,7 @@ module github.com/dhanush0x96c/blueprint
 go 1.26.0
 
 require (
-	github.com/charmbracelet/huh v1.0.1
+	github.com/charmbracelet/huh/v2 v2.0.3
 	github.com/fatih/color v1.19.0
 	github.com/go-git/go-git/v5 v5.19.5
 	github.com/go-playground/validator/v10 v10.30.6
