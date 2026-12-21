@@ -79,6 +79,8 @@ func (e *Engine) PromptIncludes(includes []template.Include) ([]template.Include
 				Title("Select addons to include").
 				Description("Use space to select/deselect, enter to confirm").
 				Options(options...).
+				// TODO: remove once charm.land/huh/v2 fixes MultiSelect height (https://github.com/charmbracelet/huh/pull/831).
+				Height(len(options) + 2).
 				Value(&selected),
 		),
 	).WithTheme(e.theme).Run()
@@ -148,6 +150,8 @@ func (e *Engine) createFormField(variable Variable) (huh.Field, any) {
 		return huh.NewMultiSelect[string]().
 			Title(variable.Prompt).
 			Options(options...).
+			// TODO: remove once charm.land/huh/v2 fixes MultiSelect height (https://github.com/charmbracelet/huh/pull/831).
+			Height(len(options) + 1).
 			Value(&value), &value
 
 	default:
