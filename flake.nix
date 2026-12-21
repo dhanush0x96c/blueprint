@@ -32,7 +32,7 @@
             pname = "blueprint";
             version = "dev";
             src = pkgs.lib.cleanSource ./.;
-            vendorHash = "sha256-EGyoF0VTCoFsf1yQXxFCxg2Vwly72ODJyL55eHnRolM=";
+            vendorHash = "sha256-W/o/H0Ta1+2D3jBJIArhVbk4CiZCWQC5feaUY2F1qoQ=";
 
             inherit env;
 
