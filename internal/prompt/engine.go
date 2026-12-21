@@ -4,19 +4,19 @@ package prompt
 import (
 	"fmt"
 
-	"github.com/charmbracelet/huh"
+	"charm.land/huh/v2"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 )
 
 // Engine handles interactive prompts for collecting template variables
 type Engine struct {
-	theme *huh.Theme
+	theme huh.Theme
 }
 
 // NewEngine creates a new prompt engine
 func NewEngine() *Engine {
 	return &Engine{
-		theme: huh.ThemeCharm(),
+		theme: huh.ThemeFunc(huh.ThemeCharm),
 	}
 }
 
