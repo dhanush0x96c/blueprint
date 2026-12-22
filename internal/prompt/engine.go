@@ -142,7 +142,7 @@ func (e *Engine) createFormField(variable Variable) (huh.Field, any) {
 			Value(&value), &value
 
 	case template.VariableTypeMultiSelect:
-		value := CastValue[[]string](variable.Value)
+		value := CastSlice[string](variable.Value)
 		options := make([]huh.Option[string], len(variable.Options))
 		for i, opt := range variable.Options {
 			options[i] = huh.NewOption(opt, opt)

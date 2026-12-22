@@ -28,6 +28,26 @@ func CastValue[T any](value any) T {
 	return value.(T)
 }
 
+// CastSlice safely casts a validated slice value (either []T or []any) to []T.
+func CastSlice[T any](value any) []T {
+	if value == nil {
+		return nil
+	}
+
+	switch v := value.(type) {
+	case []T:
+		return v
+	case []any:
+		result := make([]T, len(v))
+		for i, item := range v {
+			result[i] = item.(T)
+		}
+		return result
+	default:
+		return value.([]T)
+	}
+}
+
 func extractValue(valuePtr any, varType template.VariableType) any {
 	switch varType {
 	case template.VariableTypeString, template.VariableTypeSelect:
