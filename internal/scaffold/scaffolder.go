@@ -7,19 +7,26 @@ import (
 
 	"github.com/dhanush0x96c/blueprint/internal/prompt"
 	"github.com/dhanush0x96c/blueprint/internal/template"
-	"github.com/dhanush0x96c/blueprint/internal/template/engine"
 	"github.com/dhanush0x96c/blueprint/internal/vars"
 )
 
+// Engine defines the template engine operations required by Scaffolder.
+type Engine interface {
+	Compose(loaded *template.LoadedTemplate, confirm template.ConfirmIncludes) (*template.Node, error)
+	ValidateTree(node *template.Node) error
+	ValidateContexts(node *template.Node, contexts template.RenderContexts) error
+	RenderNode(node *template.Node, contexts template.RenderContexts) (*template.RenderResult, error)
+}
+
 // Scaffolder orchestrates the complete scaffolding process
 type Scaffolder struct {
-	engine       *engine.Engine
+	engine       Engine
 	promptEngine *prompt.Engine
 	writer       *Writer
 }
 
 // NewScaffolder creates a new scaffolder with the given template engine.
-func NewScaffolder(eng *engine.Engine) *Scaffolder {
+func NewScaffolder(eng Engine) *Scaffolder {
 	return &Scaffolder{
 		engine:       eng,
 		promptEngine: prompt.NewEngine(),
