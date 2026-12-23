@@ -12,6 +12,7 @@ Blueprint is a CLI tool written in Go that streamlines project initialization th
 - **Interactive Prompts** — Guided setup with text inputs, selects, multi-selects, and confirmations
 - **Addon Composition** — Compose templates together via includes to add optional capabilities (testing, logging, etc.) during initialization
 - **Remote Templates** — Use templates from remote Git repositories, with optional tag pinning (`@v1.2.3`)
+- **Template Search** — Discover remote template repositories on GitHub tagged with `bp-template` using `bp search`
 - **Custom Templates** — Use the built-in templates or create your own in `~/.config/blueprint/templates`
 - **Dry Run** — Preview what Blueprint will generate before writing any files
 - **Non-Interactive Mode** — Pass variables via `--var` flags and skip prompts with `--yes` for CI/scripting
@@ -91,7 +92,7 @@ For the full template format, see the [Template Specification](docs/template-spe
 
 ## Project Status
 
-🚧 **Blueprint is in active development.** Some features documented in the CLI reference (such as `bp search`) have not yet been implemented. The core scaffolding workflow — `bp init` and `bp add` with interactive prompts, template composition, remote templates, and file rendering — is fully functional.
+🚧 **Blueprint is in active development.** The core scaffolding workflow — `bp init`, `bp add`, `bp list`, and `bp search` with interactive prompts, template composition, remote templates, and file rendering — is fully functional.
 
 If the project interests you, consider starring or watching the repository to follow progress.
 
