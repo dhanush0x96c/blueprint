@@ -62,6 +62,7 @@ func NewRootCmd() *cobra.Command {
 	cmd.AddCommand(NewInitCmd(appCtx))
 	cmd.AddCommand(NewAddCmd(appCtx))
 	cmd.AddCommand(NewListCmd(appCtx))
+	cmd.AddCommand(NewSearchCmd())
 	cmd.AddCommand(NewVersionCmd(appCtx))
 
 	return cmd

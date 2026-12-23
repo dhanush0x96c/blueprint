@@ -24,6 +24,7 @@ flowchart TD
     Engine --> Composer["composer"]
     Engine --> Validator["validator"]
     Engine --> Renderer["renderer"]
+    Cmd --> Search["internal/search (go-github)"]
     Cmd --> UI["internal/ui"]
 ```
 
@@ -43,31 +44,33 @@ Implemented subcommands:
 - `init <template> [output-dir]` — composes, prompts/collects variables, validates, renders, and writes files.
 - `add <template>` — adds an addon template into an existing target directory using the same scaffolding pipeline.
 - `list [projects|addons]` — discovers and displays templates grouped by source.
+- `search [<query>]` — searches remote template repositories on GitHub tagged with `bp-template`.
 - `version` — prints build metadata injected via ldflags into `internal/version`.
 
 ## Package Map
 
-| Package                        | Responsibility                                                                                     |
-| ------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `cmd/`                         | Cobra commands (`root`, `init`, `add`, `list`, `version`); `--var`, `--include`, `--exclude` flags |
-| `internal/app/`                | Runtime `Context`, `Options`, and dependency injection wiring                                      |
-| `internal/config/`             | Layered config loader and OS-aware default paths                                                   |
-| `internal/builtin/templates/`  | `//go:embed all:*` embedded project and addon templates                                            |
-| `internal/catalog/`            | `Source` types, single-source `Discoverer`, and filtering/sorting `MultiSourceDiscoverer`          |
-| `internal/resolver/`           | `Resolver` interface, `ChainResolver`, `FSResolver`, and Git-backed `RemoteResolver` + cache       |
-| `internal/scaffold/`           | `Scaffolder` orchestration, `variablePipeline`, and filesystem `Writer`                            |
-| `internal/template/`           | Domain models (`Template`, `Metadata`, `Node`, `Context`, `Ref`, etc.) and `NotFoundError`         |
-| `internal/template/engine/`    | Unified facade over `loader`, `composer`, `validator`, and `renderer`                              |
-| `internal/template/loader/`    | Parses `template.yaml` manifests and metadata, running validation                                  |
-| `internal/template/composer/`  | Recursively expands `includes` into a `template.Node` tree with cycle detection                    |
-| `internal/template/validator/` | Struct-tag (`validator/v10`) and semantic checks for templates, trees, files, and contexts         |
-| `internal/template/renderer/`  | `text/template` rendering, default `FuncMap`, `.tmpl` stripping, and static file copying           |
-| `internal/vars/`               | Variable `Collector` stages (`default`, `cli`, `prompt`) and top-down inheritance                  |
-| `internal/prompt/`             | Interactive `charmbracelet/huh` forms for addon selection and variable entry                       |
-| `internal/cli/`                | CLI argument validation (`ValidateTemplateTypeArg`) and typed CLI errors                           |
-| `internal/ui/`                 | Terminal rendering (`RenderTemplateList`, `RenderResult`, `RenderError`) and exit codes            |
-| `internal/version/`            | Build-time `Version`, `GitCommit`, and `BuildDate` variables                                       |
-| `internal/testutil/`           | Shared test fakes, builders, and helpers                                                           |
+| Package                        | Responsibility                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `cmd/`                         | Cobra commands (`root`, `init`, `add`, `list`, `search`, `version`); `--var`, `--include`, `--exclude` flags |
+| `internal/app/`                | Runtime `Context`, `Options`, and dependency injection wiring                                                |
+| `internal/config/`             | Layered config loader and OS-aware default paths                                                             |
+| `internal/builtin/templates/`  | `//go:embed all:*` embedded project and addon templates                                                      |
+| `internal/catalog/`            | `Source` types, single-source `Discoverer`, and filtering/sorting `MultiSourceDiscoverer`                    |
+| `internal/resolver/`           | `Resolver` interface, `ChainResolver`, `FSResolver`, and Git-backed `RemoteResolver` + cache                 |
+| `internal/search/`             | GitHub repository search via `go-github` (`bp-template` discovery topic)                                     |
+| `internal/scaffold/`           | `Scaffolder` orchestration, `variablePipeline`, and filesystem `Writer`                                      |
+| `internal/template/`           | Domain models (`Template`, `Metadata`, `Node`, `Context`, `Ref`, etc.) and `NotFoundError`                   |
+| `internal/template/engine/`    | Unified facade over `loader`, `composer`, `validator`, and `renderer`                                        |
+| `internal/template/loader/`    | Parses `template.yaml` manifests and metadata, running validation                                            |
+| `internal/template/composer/`  | Recursively expands `includes` into a `template.Node` tree with cycle detection                              |
+| `internal/template/validator/` | Struct-tag (`validator/v10`) and semantic checks for templates, trees, files, and contexts                   |
+| `internal/template/renderer/`  | `text/template` rendering, default `FuncMap`, `.tmpl` stripping, and static file copying                     |
+| `internal/vars/`               | Variable `Collector` stages (`default`, `cli`, `prompt`) and top-down inheritance                            |
+| `internal/prompt/`             | Interactive `charmbracelet/huh` forms for addon selection and variable entry                                 |
+| `internal/cli/`                | CLI argument validation (`ValidateTemplateTypeArg`) and typed CLI errors                                     |
+| `internal/ui/`                 | Terminal rendering (`RenderTemplateList`, `RenderResult`, `RenderError`) and exit codes                      |
+| `internal/version/`            | Build-time `Version`, `GitCommit`, and `BuildDate` variables                                                 |
+| `internal/testutil/`           | Shared test fakes, builders, and helpers                                                                     |
 
 ## Core Execution Flows
 
@@ -122,4 +125,4 @@ flowchart LR
 
 ## Error Handling & Exit Codes
 
-`ui.RenderError` provides tailored hints for `*template.NotFoundError` and `*cli.InvalidTemplateTypeError`, falling back to `error: <msg>`. `ui.ExitCode` maps those errors to `3` (`ExitTemplateNotFound`) and `2` (`ExitInvalidArguments`), returning `1` (`ExitGeneralError`) for other failures (`ExitSuccess = 0`, `ExitValidationFailed = 4`, `ExitFilesystemError = 5`, and `ExitInterrupted = 130` are defined as constants for future mapping).
+`ui.RenderError` provides tailored hints for `*template.NotFoundError`, `*cli.InvalidTemplateTypeError`, and `*cli.InvalidArgumentError`, falling back to `error: <msg>`. `ui.ExitCode` maps `*template.NotFoundError` to `3` (`ExitTemplateNotFound`) and the CLI validation errors to `2` (`ExitInvalidArguments`), returning `1` (`ExitGeneralError`) for other failures (`ExitSuccess = 0`, `ExitValidationFailed = 4`, `ExitFilesystemError = 5`, and `ExitInterrupted = 130` are defined as constants for future mapping).

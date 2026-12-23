@@ -13,12 +13,15 @@ import (
 func RenderError(w io.Writer, err error) {
 	var templateNotFoundErr *template.NotFoundError
 	var invalidTemplateTypeErr *cli.InvalidTemplateTypeError
+	var invalidArgErr *cli.InvalidArgumentError
 
 	switch {
 	case errors.As(err, &templateNotFoundErr):
 		renderTemplateNotFound(w, templateNotFoundErr)
 	case errors.As(err, &invalidTemplateTypeErr):
 		renderInvalidTemplateType(w, invalidTemplateTypeErr)
+	case errors.As(err, &invalidArgErr):
+		write(w, "✗ %s\n", invalidArgErr.Message)
 	default:
 		renderDefault(w, err)
 	}

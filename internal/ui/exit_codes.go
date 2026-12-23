@@ -22,11 +22,12 @@ const (
 func ExitCode(err error) int {
 	var templateNotFoundErr *template.NotFoundError
 	var invalidTemplateTypeErr *cli.InvalidTemplateTypeError
+	var invalidArgErr *cli.InvalidArgumentError
 
 	switch {
 	case errors.As(err, &templateNotFoundErr):
 		return ExitTemplateNotFound
-	case errors.As(err, &invalidTemplateTypeErr):
+	case errors.As(err, &invalidTemplateTypeErr), errors.As(err, &invalidArgErr):
 		return ExitInvalidArguments
 	default:
 		return ExitGeneralError

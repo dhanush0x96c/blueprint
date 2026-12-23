@@ -241,8 +241,6 @@ company-api
 
 ### bp search
 
-> **Status: Not yet implemented**
-
 Search remote template repositories on GitHub. Only remote templates are searched; use [`bp list`](#bp-list) to inspect local and builtin templates.
 
 ```bash
@@ -262,13 +260,14 @@ Blueprint queries GitHub repositories tagged with the `bp-template` topic. Repos
 **Flags:**
 
 ```text
---limit, -l int          Maximum number of repositories to fetch (default: 30)
+--limit, -l int          Maximum number of repositories to fetch (1-100, default: 30)
 --sort string            Sort fetched repositories: stars, updated, best-match (default: best-match; stars when no query is given)
 --owner strings          Filter results by repository owner or organization
 --type string            Filter by template type: project, addon (matches bp-project / bp-addon topic)
 --tags stringSlice       Filter by additional GitHub topics (comma-separated, matches ALL specified topics)
---web, -w                Open the search query in your default web browser
 ```
+
+> **Note:** `--web` / `-w` (open search query in the default browser) is not yet implemented.
 
 > **Note:** `--type` and `--tags` filter solely on GitHub repository topics. Blueprint does not read or validate `template.yaml` during remote search. Unlike `bp list --tags` (which matches ANY tag), GitHub topic filters require repositories to match ALL specified `--tags`.
 
@@ -293,9 +292,6 @@ bp search --type addon --owner my-org
 
 # Filter by tags
 bp search web --tags go,rest
-
-# Open search results in the browser
-bp search api --web
 ```
 
 ---
