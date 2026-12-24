@@ -267,6 +267,7 @@ func TestNewInitCmd_ForceOverwritesExistingFiles(t *testing.T) {
 	assert.Contains(t, stdout, "Files written:")
 }
 
+// TODO: add end-to-end tests with a composed template tree verifying global, name-scoped, and node-scoped --var precedence on disk.
 func TestParseVarFlag(t *testing.T) {
 	tests := []struct {
 		name          string
@@ -308,6 +309,7 @@ func TestParseVarFlag(t *testing.T) {
 	}
 }
 
+// TODO: add end-to-end tests with a composed template tree verifying --include/--exclude control which included template files are written.
 func TestParseIncludeExcludeFlags(t *testing.T) {
 	tests := []struct {
 		name          string

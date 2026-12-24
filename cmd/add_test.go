@@ -285,6 +285,7 @@ func TestNewAddCmd_ForceOverwritesExistingFiles(t *testing.T) {
 	assert.Equal(t, "LABEL service=updated\n", string(data))
 }
 
+// TODO: add end-to-end tests with a composed template tree verifying global, name-scoped, and node-scoped --var precedence on disk.
 func TestNewAddCmd_VarFlags(t *testing.T) {
 	tests := []struct {
 		name          string
@@ -323,6 +324,7 @@ func TestNewAddCmd_VarFlags(t *testing.T) {
 	}
 }
 
+// TODO: add end-to-end tests with a composed template tree verifying --exclude omits default-enabled included addon files.
 func TestNewAddCmd_IncludeExcludeFlags(t *testing.T) {
 	t.Run("validation errors", func(t *testing.T) {
 		tests := []struct {
