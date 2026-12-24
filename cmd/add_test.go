@@ -159,7 +159,7 @@ func TestNewAddCmd_TargetDirValidation(t *testing.T) {
 		target        string
 		expectedError string
 	}{
-		{name: "empty target", target: "", expectedError: "target directory cannot be empty"},
+		{name: "empty target flag", target: "", expectedError: "invalid target flag: empty directory path"},
 		{name: "nonexistent target", target: missingDir, expectedError: "does not exist"},
 		{name: "target is a file", target: filePath, expectedError: "is not a directory"},
 	}

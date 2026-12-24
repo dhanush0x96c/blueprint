@@ -31,7 +31,7 @@ func NewAddCmd(appCtx *app.Context) *cobra.Command {
 			templateName := args[0]
 
 			if target == "" {
-				return fmt.Errorf("target directory cannot be empty")
+				return fmt.Errorf("invalid target flag: empty directory path")
 			}
 
 			if err := scaffold.ValidateTargetDir(target); err != nil {
