@@ -58,6 +58,17 @@ func projectNameVar(defaultName string) template.Variable {
 	}
 }
 
+func runScaffold(t *testing.T, eng scaffold.Engine, loaded *template.LoadedTemplate, prepareOpts scaffold.PrepareOptions, execOpts scaffold.ExecuteOptions) (*scaffold.Result, error) {
+	t.Helper()
+
+	s := scaffold.NewScaffolder(eng)
+	plan, err := s.Prepare(loaded, prepareOpts)
+	if err != nil {
+		return nil, err
+	}
+	return s.Execute(plan, execOpts)
+}
+
 func TestScaffolder_OutputDir(t *testing.T) {
 	t.Run("explicit output dir writes files and returns relative paths", func(t *testing.T) {
 		root := testutil.NewNode("root", testutil.NewTemplate("app",
@@ -76,9 +87,9 @@ func TestScaffolder_OutputDir(t *testing.T) {
 		}
 
 		outDir := filepath.Join(t.TempDir(), "custom-out")
-		res, err := scaffold.NewScaffolder(eng).Scaffold(&template.LoadedTemplate{}, scaffold.Options{
+		res, err := runScaffold(t, eng, &template.LoadedTemplate{}, scaffold.PrepareOptions{
 			OutputDir: outDir,
-		})
+		}, scaffold.ExecuteOptions{})
 		require.NoError(t, err)
 
 		assert.Equal(t, []string{"README.md", filepath.Join("cmd", "main.go")}, res.FilesWritten)
@@ -110,7 +121,7 @@ func TestScaffolder_OutputDir(t *testing.T) {
 			},
 		}
 
-		res, err := scaffold.NewScaffolder(eng).Scaffold(&template.LoadedTemplate{}, scaffold.Options{})
+		res, err := runScaffold(t, eng, &template.LoadedTemplate{}, scaffold.PrepareOptions{}, scaffold.ExecuteOptions{})
 		require.NoError(t, err)
 
 		assert.Equal(t, []string{"README.md"}, res.FilesWritten)
@@ -138,7 +149,7 @@ func TestScaffolder_IncludeSelection(t *testing.T) {
 			},
 		}
 
-		_, err := scaffold.NewScaffolder(eng).Scaffold(&template.LoadedTemplate{}, scaffold.Options{
+		_, err := scaffold.NewScaffolder(eng).Prepare(&template.LoadedTemplate{}, scaffold.PrepareOptions{
 			OutputDir: t.TempDir(),
 		})
 		require.NoError(t, err)
@@ -157,7 +168,7 @@ func TestScaffolder_IncludeSelection(t *testing.T) {
 			},
 		}
 
-		_, err := scaffold.NewScaffolder(eng).Scaffold(&template.LoadedTemplate{}, scaffold.Options{
+		_, err := scaffold.NewScaffolder(eng).Prepare(&template.LoadedTemplate{}, scaffold.PrepareOptions{
 			OutputDir: t.TempDir(),
 			EnabledIncludes: map[string]bool{
 				"default-inc":  false,
@@ -198,7 +209,7 @@ func TestScaffolder_Variables(t *testing.T) {
 		), testutil.WithChild(child))
 
 		eng := &fakeEngine{tree: root}
-		_, err := scaffold.NewScaffolder(eng).Scaffold(&template.LoadedTemplate{}, scaffold.Options{
+		_, err := scaffold.NewScaffolder(eng).Prepare(&template.LoadedTemplate{}, scaffold.PrepareOptions{
 			OutputDir: t.TempDir(),
 			Variables: vars.Variables{Global: map[string]string{"lang": "rust"}},
 		})
@@ -218,83 +229,11 @@ func TestScaffolder_Variables(t *testing.T) {
 			validateContextsErr: errors.New("required variable missing"),
 		}
 
-		_, err := scaffold.NewScaffolder(eng).Scaffold(&template.LoadedTemplate{}, scaffold.Options{
+		_, err := scaffold.NewScaffolder(eng).Prepare(&template.LoadedTemplate{}, scaffold.PrepareOptions{
 			OutputDir: t.TempDir(),
 		})
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "context validation failed")
-	})
-}
-
-func TestScaffolder_DirValidation(t *testing.T) {
-	t.Run("TypeProject non-empty dir fails when Overwrite is false", func(t *testing.T) {
-		outDir := t.TempDir()
-		require.NoError(t, os.WriteFile(filepath.Join(outDir, "existing.txt"), []byte("keep"), 0o644))
-
-		eng := &fakeEngine{
-			tree: testutil.NewNode("root", testutil.NewTemplate("app", testutil.WithType(template.TypeProject))),
-		}
-
-		_, err := scaffold.NewScaffolder(eng).Scaffold(&template.LoadedTemplate{}, scaffold.Options{
-			OutputDir: outDir,
-			Overwrite: false,
-		})
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "is not empty")
-	})
-
-	t.Run("TypeProject non-empty dir succeeds when Overwrite is true", func(t *testing.T) {
-		outDir := t.TempDir()
-		require.NoError(t, os.WriteFile(filepath.Join(outDir, "existing.txt"), []byte("old"), 0o644))
-
-		eng := &fakeEngine{
-			tree: testutil.NewNode("root", testutil.NewTemplate("app", testutil.WithType(template.TypeProject))),
-			renderResult: &template.RenderResult{
-				Files: map[string][]template.RenderedFile{
-					"root": {{Path: "new.txt", Content: []byte("new")}},
-				},
-			},
-		}
-
-		res, err := scaffold.NewScaffolder(eng).Scaffold(&template.LoadedTemplate{}, scaffold.Options{
-			OutputDir: outDir,
-			Overwrite: true,
-		})
-		require.NoError(t, err)
-		assert.Equal(t, []string{"new.txt"}, res.FilesWritten)
-	})
-
-	t.Run("TypeAddon non-existent dir fails", func(t *testing.T) {
-		missingDir := filepath.Join(t.TempDir(), "does-not-exist")
-		eng := &fakeEngine{
-			tree: testutil.NewNode("root", testutil.NewTemplate("addon", testutil.WithType(template.TypeAddon))),
-		}
-
-		_, err := scaffold.NewScaffolder(eng).Scaffold(&template.LoadedTemplate{}, scaffold.Options{
-			OutputDir: missingDir,
-		})
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "does not exist")
-	})
-
-	t.Run("TypeAddon existing dir succeeds", func(t *testing.T) {
-		outDir := t.TempDir()
-		require.NoError(t, os.WriteFile(filepath.Join(outDir, "existing.txt"), []byte("keep"), 0o644))
-
-		eng := &fakeEngine{
-			tree: testutil.NewNode("root", testutil.NewTemplate("addon", testutil.WithType(template.TypeAddon))),
-			renderResult: &template.RenderResult{
-				Files: map[string][]template.RenderedFile{
-					"root": {{Path: "addon.txt", Content: []byte("added")}},
-				},
-			},
-		}
-
-		res, err := scaffold.NewScaffolder(eng).Scaffold(&template.LoadedTemplate{}, scaffold.Options{
-			OutputDir: outDir,
-		})
-		require.NoError(t, err)
-		assert.Equal(t, []string{"addon.txt"}, res.FilesWritten)
 	})
 }
 
@@ -312,9 +251,10 @@ func TestScaffolder_DryRun(t *testing.T) {
 		},
 	}
 
-	res, err := scaffold.NewScaffolder(eng).Scaffold(&template.LoadedTemplate{}, scaffold.Options{
+	res, err := runScaffold(t, eng, &template.LoadedTemplate{}, scaffold.PrepareOptions{
 		OutputDir: outDir,
-		DryRun:    true,
+	}, scaffold.ExecuteOptions{
+		DryRun: true,
 	})
 	require.NoError(t, err)
 
@@ -357,9 +297,9 @@ func TestScaffolder_ChildOutputPaths(t *testing.T) {
 	}
 
 	outDir := filepath.Join(t.TempDir(), "out")
-	res, err := scaffold.NewScaffolder(eng).Scaffold(&template.LoadedTemplate{}, scaffold.Options{
+	res, err := runScaffold(t, eng, &template.LoadedTemplate{}, scaffold.PrepareOptions{
 		OutputDir: outDir,
-	})
+	}, scaffold.ExecuteOptions{})
 	require.NoError(t, err)
 
 	expected := []string{
@@ -389,9 +329,9 @@ func TestScaffolder_FileConflicts(t *testing.T) {
 			},
 		}
 
-		_, err := scaffold.NewScaffolder(eng).Scaffold(&template.LoadedTemplate{}, scaffold.Options{
+		_, err := runScaffold(t, eng, &template.LoadedTemplate{}, scaffold.PrepareOptions{
 			OutputDir: t.TempDir(),
-		})
+		}, scaffold.ExecuteOptions{})
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "produced multiple times by")
 	})
@@ -410,9 +350,9 @@ func TestScaffolder_FileConflicts(t *testing.T) {
 			},
 		}
 
-		_, err := scaffold.NewScaffolder(eng).Scaffold(&template.LoadedTemplate{}, scaffold.Options{
+		_, err := runScaffold(t, eng, &template.LoadedTemplate{}, scaffold.PrepareOptions{
 			OutputDir: t.TempDir(),
-		})
+		}, scaffold.ExecuteOptions{})
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "produced by both")
 	})

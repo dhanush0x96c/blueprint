@@ -35,7 +35,7 @@ func NewAddCmd(appCtx *app.Context) *cobra.Command {
 				return fmt.Errorf("invalid target flag: empty directory path")
 			}
 
-			if err := scaffold.ValidateTargetDir(target); err != nil {
+			if err := cli.ValidateExistingDir(target); err != nil {
 				return err
 			}
 
@@ -59,13 +59,19 @@ func NewAddCmd(appCtx *app.Context) *cobra.Command {
 			}
 
 			scaffolder := scaffold.NewScaffolder(eng)
-			result, err := scaffolder.Scaffold(loaded, scaffold.Options{
+			plan, err := scaffolder.Prepare(loaded, scaffold.PrepareOptions{
 				OutputDir:       target,
 				Variables:       parsedVars,
 				EnabledIncludes: enabledIncludes,
 				Interactive:     !yes,
-				DryRun:          appCtx.Options.DryRun,
-				Overwrite:       force,
+			})
+			if err != nil {
+				return fmt.Errorf("add template %q: %w", templateName, err)
+			}
+
+			result, err := scaffolder.Execute(plan, scaffold.ExecuteOptions{
+				DryRun:    appCtx.Options.DryRun,
+				Overwrite: force,
 			})
 			if err != nil {
 				return fmt.Errorf("add template %q: %w", templateName, err)

@@ -12,14 +12,14 @@ type variablePipeline struct {
 	tree         *template.Node
 	engine       Engine
 	promptEngine *prompt.Engine
-	opts         Options
+	opts         PrepareOptions
 }
 
 func newVariablePipeline(
 	tree *template.Node,
 	engine Engine,
 	promptEngine *prompt.Engine,
-	opts Options,
+	opts PrepareOptions,
 ) *variablePipeline {
 	return &variablePipeline{
 		tree:         tree,

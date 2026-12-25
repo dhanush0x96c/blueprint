@@ -67,7 +67,7 @@ Implemented subcommands:
 | `internal/template/renderer/`  | `text/template` rendering, default `FuncMap`, `.tmpl` stripping, and static file copying                     |
 | `internal/vars/`               | Variable `Collector` stages (`default`, `cli`, `prompt`) and top-down inheritance                            |
 | `internal/prompt/`             | Interactive `charmbracelet/huh` forms for addon selection and variable entry                                 |
-| `internal/cli/`                | CLI argument validation (`ValidateTemplateTypeArg`) and typed CLI errors                                     |
+| `internal/cli/`                | CLI argument/directory validation (`ValidateTemplateTypeArg`, `ValidateEmptyOrNewDir`, `ValidateExistingDir`) and typed CLI errors |
 | `internal/ui/`                 | Terminal rendering (`RenderTemplateList`, `RenderResult`, `RenderError`) and exit codes                      |
 | `internal/version/`            | Build-time `Version`, `GitCommit`, and `BuildDate` variables                                                 |
 | `internal/testutil/`           | Shared test fakes, builders, and helpers                                                                     |
@@ -91,37 +91,39 @@ Implemented subcommands:
 
 ### Scaffolding Pipeline (`bp init` / `bp add`)
 
-`cmd/init.go` and `cmd/add.go` create an `engine.Engine`, load the root template via `engine.LoadTemplate`, verify its `Type` (`project` for `init`, `addon` for `add`) before any prompts or scaffolding run, and pass both the engine and loaded template to `scaffold.NewScaffolder` / `Scaffolder.Scaffold`. Then `Scaffolder.Scaffold` executes five sequential stages:
+`cmd/init.go` and `cmd/add.go` create an `engine.Engine`, load the root template via `engine.LoadTemplate`, verify its `Type` (`project` for `init`, `addon` for `add`) before any prompts or scaffolding run, and drive `scaffold.NewScaffolder` in two phases (`Prepare` then `Execute`) with directory validation owned by the CLI layer (`internal/cli`):
 
 ```mermaid
 flowchart LR
     Compose["1. Compose & Validate"] --> Vars["2. Collect Variables"]
-    Vars --> Dir["3. Validate Output Dir"]
+    Vars --> Dir["3. Validate Output Dir (CLI)"]
     Dir --> Render["4. Render Tree"]
     Render --> Write["5. Write Files"]
 ```
 
-1. **Compose & Validate** (`engine.Compose` + `engine.ValidateTree`):
-   - `composer.Compose` recursively resolves `includes` for the loaded root template, calling `ConfirmIncludes`: `prompt.Engine.PromptIncludes` in interactive mode, or `EnabledByDefault` overlaid with `--include`/`--exclude` when `--yes` is set.
-   - Assigns deterministic tree node IDs (`"0"` for root, `"0.0"`, `"0.1"`, ... for children), rejects circular dependencies by tracking the ancestor stack, and attaches `Mount` and `Inherits` metadata to each child node.
-   - `validator.ValidateTree` checks struct tags, variable definitions and defaults, exactly one `string` variable with `role: project_name` per `project`, existence of declared `src` files, no addon-including-project, and no duplicate addons at the same level.
-2. **Collect Variables** (`variablePipeline.Collect`):
-   - Runs `vars.Collector` stages in increasing precedence:
-     1. `DefaultCollector` — fills `default` values for non-inherited variables.
-     2. `CLICollector` — applies `--var` values from global (`key=value`), template-name (`name:key=value`), and node-ID (`#node-id:key=value`) scopes.
-     3. `PromptCollector` — interactive mode only; opens one `huh` form per node for non-inherited variables, pre-filled with previously collected values.
-   - `vars.ApplyInheritance` propagates parent context values to children top-down according to `Include.Inherits`.
-   - `validator.ValidateTreeContexts` verifies every declared variable is present and matches its type and allowed `options`.
-3. **Determine & Validate Output Directory**:
-   - Uses `[output-dir]` / `--target` if provided, otherwise the root template's `project_name` variable.
-   - For `addon` templates, `scaffold.ValidateTargetDir` always requires the target path to already exist and be a directory (even with `--force` or `--dry-run`, and `cmd/add.go` runs this check before resolving or prompting); existing non-empty directories are allowed. For non-`addon` templates, unless `--force` or `--dry-run` is set, `Writer.ValidateOutputDir` rejects paths that are non-directories or non-empty directories.
-4. **Render Tree** (`engine.RenderNode` / `renderer.RenderAll`):
-   - Walks the node tree and renders each node's `files` against that node's context using `text/template` and the default `FuncMap` (string, path, conversion, and `default`/`empty`/`coalesce` helpers).
-   - Destination paths (`dest`) are also evaluated as templates. Directories are walked recursively; `.tmpl` files are rendered with the suffix stripped, and all other files are copied verbatim.
-5. **Write Files** (`scaffold.Writer`):
-   - In `--dry-run` mode, returns early without writing to disk.
-   - Otherwise collects all rendered files across the tree with cleaned root-relative paths: child `project` nodes resolve under `parentDir/<mount>` (or `parentDir/<project_name>`), while `addon` nodes share `parentDir`. Duplicate destination paths return a conflict error before any files are written.
-   - Creates directories (`0755`), writes files (`0644`), returns an error if a file already exists unless `--force` is set, and returns `FilesWritten` and all `PostInit` commands collected via `tree.AllPostInit()` for `ui.RenderResult`.
+- **Prepare** (`Scaffolder.Prepare`) returns a `*scaffold.Plan` containing the composed `Tree`, collected `Contexts`, and resolved `OutputDir`:
+  1. **Compose & Validate** (`engine.Compose` + `engine.ValidateTree`):
+     - `composer.Compose` recursively resolves `includes` for the loaded root template, calling `ConfirmIncludes`: `prompt.Engine.PromptIncludes` in interactive mode, or `EnabledByDefault` overlaid with `--include`/`--exclude` when `--yes` is set.
+     - Assigns deterministic tree node IDs (`"0"` for root, `"0.0"`, `"0.1"`, ... for children), rejects circular dependencies by tracking the ancestor stack, and attaches `Mount` and `Inherits` metadata to each child node.
+     - `validator.ValidateTree` checks struct tags, variable definitions and defaults, exactly one `string` variable with `role: project_name` per `project`, existence of declared `src` files, no addon-including-project, and no duplicate addons at the same level.
+  2. **Collect Variables & Resolve Output Directory** (`variablePipeline.Collect`):
+     - Runs `vars.Collector` stages in increasing precedence:
+       1. `DefaultCollector` — fills `default` values for non-inherited variables.
+       2. `CLICollector` — applies `--var` values from global (`key=value`), template-name (`name:key=value`), and node-ID (`#node-id:key=value`) scopes.
+       3. `PromptCollector` — interactive mode only; opens one `huh` form per node for non-inherited variables, pre-filled with previously collected values.
+     - `vars.ApplyInheritance` propagates parent context values to children top-down according to `Include.Inherits`.
+     - `validator.ValidateTreeContexts` verifies every declared variable is present and matches its type and allowed `options`.
+     - Uses `[output-dir]` / `--target` if provided, otherwise the root template's `project_name` variable.
+- **Validate Output Directory** (`internal/cli`, called from `cmd/init.go` / `cmd/add.go`):
+  3. For `add`, `cmd/add.go` calls `cli.ValidateExistingDir` before resolving or prompting, requiring the target path to already exist and be a directory (even with `--force` or `--dry-run`; existing non-empty directories are allowed). For `init`, unless `--force` is set, `cmd/init.go` calls `cli.ValidateEmptyOrNewDir` (up front when `[output-dir]` is passed, or on `plan.OutputDir` after `Prepare` when derived from `project_name`), rejecting paths that are non-directories or non-empty directories.
+- **Execute** (`Scaffolder.Execute`):
+  4. **Render Tree** (`engine.RenderNode` / `renderer.RenderAll`):
+     - Walks the node tree and renders each node's `files` against that node's context using `text/template` and the default `FuncMap` (string, path, conversion, and `default`/`empty`/`coalesce` helpers).
+     - Destination paths (`dest`) are also evaluated as templates. Directories are walked recursively; `.tmpl` files are rendered with the suffix stripped, and all other files are copied verbatim.
+  5. **Write Files** (`scaffold.Writer`):
+     - In `--dry-run` mode, returns early without writing to disk.
+     - Otherwise collects all rendered files across the tree with cleaned root-relative paths: child `project` nodes resolve under `parentDir/<mount>` (or `parentDir/<project_name>`), while `addon` nodes share `parentDir`. Duplicate destination paths return a conflict error before any files are written.
+     - Creates directories (`0755`), writes files (`0644`), returns an error if a file already exists unless `--force` is set, and returns `FilesWritten` and all `PostInit` commands collected via `tree.AllPostInit()` for `ui.RenderResult`.
 
 ## Error Handling & Exit Codes
 

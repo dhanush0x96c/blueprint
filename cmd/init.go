@@ -33,6 +33,11 @@ func NewInitCmd(appCtx *app.Context) *cobra.Command {
 			var outputDir string
 			if len(args) > 1 {
 				outputDir = args[1]
+				if !force {
+					if err := cli.ValidateEmptyOrNewDir(outputDir); err != nil {
+						return fmt.Errorf("init template %q: %w", templateName, err)
+					}
+				}
 			}
 
 			vars, err := cli.ParseVarFlags(varFlags)
@@ -55,15 +60,26 @@ func NewInitCmd(appCtx *app.Context) *cobra.Command {
 			}
 
 			scaffolder := scaffold.NewScaffolder(eng)
-			result, err := scaffolder.Scaffold(loaded, scaffold.Options{
+			plan, err := scaffolder.Prepare(loaded, scaffold.PrepareOptions{
 				OutputDir:       outputDir,
 				Variables:       vars,
 				EnabledIncludes: enabledIncludes,
 				Interactive:     !yes,
-				DryRun:          appCtx.Options.DryRun,
-				Overwrite:       force,
 			})
+			if err != nil {
+				return fmt.Errorf("init template %q: %w", templateName, err)
+			}
 
+			if outputDir == "" && !force {
+				if err := cli.ValidateEmptyOrNewDir(plan.OutputDir); err != nil {
+					return fmt.Errorf("init template %q: %w", templateName, err)
+				}
+			}
+
+			result, err := scaffolder.Execute(plan, scaffold.ExecuteOptions{
+				DryRun:    appCtx.Options.DryRun,
+				Overwrite: force,
+			})
 			if err != nil {
 				return fmt.Errorf("init template %q: %w", templateName, err)
 			}

@@ -34,14 +34,26 @@ func NewScaffolder(eng Engine) *Scaffolder {
 	}
 }
 
-// Options contains options for scaffolding
-type Options struct {
+// PrepareOptions contains options for preparing a scaffolding plan.
+type PrepareOptions struct {
 	OutputDir       string          // Output directory for scaffolded files
 	Variables       vars.Variables  // Pre-provided variables
 	EnabledIncludes map[string]bool // Pre-selected includes (skip prompt)
-	Interactive     bool            // Whether to prompt for variables
-	DryRun          bool            // If true, don't write files
-	Overwrite       bool            // Whether to overwrite existing files
+	Interactive     bool            // Whether to prompt for includes and variables
+}
+
+// ExecuteOptions contains options for executing a prepared scaffolding plan.
+type ExecuteOptions struct {
+	DryRun    bool // If true, don't write files
+	Overwrite bool // Whether to overwrite existing files
+}
+
+// Plan holds the resolved template tree, collected variables, and target output
+// directory produced by Prepare before rendering and writing files.
+type Plan struct {
+	Tree      *template.Node
+	Contexts  template.RenderContexts
+	OutputDir string
 }
 
 // Result contains the results of a scaffolding operation
@@ -50,8 +62,8 @@ type Result struct {
 	PostInitCmds []template.PostInit // Post-init commands to run
 }
 
-// Scaffold performs the complete scaffolding operation for a loaded root template.
-func (s *Scaffolder) Scaffold(loaded *template.LoadedTemplate, opts Options) (*Result, error) {
+// Prepare resolves the template tree, collects variables, and determines the output directory.
+func (s *Scaffolder) Prepare(loaded *template.LoadedTemplate, opts PrepareOptions) (*Plan, error) {
 	tree, err := s.resolveTemplateTree(loaded, opts)
 	if err != nil {
 		return nil, err
@@ -70,33 +82,32 @@ func (s *Scaffolder) Scaffold(loaded *template.LoadedTemplate, opts Options) (*R
 		}
 	}
 
-	if tree.Template.Type == template.TypeAddon {
-		if err := ValidateTargetDir(outputDir); err != nil {
-			return nil, err
-		}
-	} else if !opts.Overwrite {
-		if err := s.writer.ValidateOutputDir(outputDir); err != nil {
-			return nil, err
-		}
-	}
+	return &Plan{
+		Tree:      tree,
+		Contexts:  contexts,
+		OutputDir: outputDir,
+	}, nil
+}
 
-	renderResult, err := s.render(tree, contexts)
+// Execute renders the prepared template tree and writes its files to disk (unless DryRun is set).
+func (s *Scaffolder) Execute(plan *Plan, opts ExecuteOptions) (*Result, error) {
+	renderResult, err := s.render(plan.Tree, plan.Contexts)
 	if err != nil {
 		return nil, err
 	}
 
-	written, err := s.writeFiles(tree, renderResult, contexts, outputDir, opts)
+	written, err := s.writeFiles(plan.Tree, renderResult, plan.Contexts, plan.OutputDir, opts)
 	if err != nil {
 		return nil, err
 	}
 
 	return &Result{
 		FilesWritten: written,
-		PostInitCmds: tree.AllPostInit(),
+		PostInitCmds: plan.Tree.AllPostInit(),
 	}, nil
 }
 
-func (s *Scaffolder) resolveTemplateTree(loaded *template.LoadedTemplate, opts Options) (*template.Node, error) {
+func (s *Scaffolder) resolveTemplateTree(loaded *template.LoadedTemplate, opts PrepareOptions) (*template.Node, error) {
 	confirm := confirmDefaultIncludes
 	if opts.Interactive {
 		confirm = s.promptEngine.PromptIncludes
@@ -159,7 +170,7 @@ func withIncludeOverrides(
 	}
 }
 
-func (s *Scaffolder) collectVariables(tree *template.Node, opts Options) (template.RenderContexts, error) {
+func (s *Scaffolder) collectVariables(tree *template.Node, opts PrepareOptions) (template.RenderContexts, error) {
 	pipeline := newVariablePipeline(tree, s.engine, s.promptEngine, opts)
 	return pipeline.Collect()
 }
@@ -177,7 +188,7 @@ func (s *Scaffolder) writeFiles(
 	renderResult *template.RenderResult,
 	contexts template.RenderContexts,
 	outputDir string,
-	opts Options,
+	opts ExecuteOptions,
 ) ([]string, error) {
 	files, err := s.collectFiles(tree, renderResult, contexts)
 	if err != nil {
