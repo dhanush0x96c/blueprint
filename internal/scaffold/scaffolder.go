@@ -107,9 +107,20 @@ func (s *Scaffolder) Execute(plan *Plan, opts ExecuteOptions) (*Result, error) {
 		return nil, fmt.Errorf("failed to render template tree: %w", err)
 	}
 
-	written, err := s.writeFiles(plan.Tree, renderResult, plan.Contexts, plan.OutputDir, opts)
+	files, err := collectFiles(plan.Tree, renderResult, plan.Contexts)
 	if err != nil {
 		return nil, err
+	}
+
+	if !opts.DryRun {
+		if err := s.writer.WriteFiles(plan.OutputDir, files, opts.Overwrite); err != nil {
+			return nil, err
+		}
+	}
+
+	written := make([]string, len(files))
+	for i, file := range files {
+		written[i] = file.Path
 	}
 
 	return &Result{
@@ -160,32 +171,6 @@ func withIncludeOverrides(
 
 		return append(enabled, chosen...), nil
 	}
-}
-
-func (s *Scaffolder) writeFiles(
-	tree *template.Node,
-	renderResult *template.RenderResult,
-	contexts template.RenderContexts,
-	outputDir string,
-	opts ExecuteOptions,
-) ([]string, error) {
-	files, err := collectFiles(tree, renderResult, contexts)
-	if err != nil {
-		return nil, err
-	}
-
-	if !opts.DryRun {
-		if err := s.writer.WriteFiles(outputDir, files, opts.Overwrite); err != nil {
-			return nil, err
-		}
-	}
-
-	written := make([]string, len(files))
-	for i, file := range files {
-		written[i] = file.Path
-	}
-
-	return written, nil
 }
 
 func collectFiles(
