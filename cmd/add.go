@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/dhanush0x96c/blueprint/internal/app"
+	"github.com/dhanush0x96c/blueprint/internal/cli"
 	"github.com/dhanush0x96c/blueprint/internal/scaffold"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/template/engine"
@@ -38,12 +39,12 @@ func NewAddCmd(appCtx *app.Context) *cobra.Command {
 				return err
 			}
 
-			parsedVars, err := parseVarFlags(varFlags)
+			parsedVars, err := cli.ParseVarFlags(varFlags)
 			if err != nil {
 				return err
 			}
 
-			enabledIncludes, err := parseIncludeFlags(includeFlags, excludeFlags)
+			enabledIncludes, err := cli.ParseIncludeFlags(includeFlags, excludeFlags)
 			if err != nil {
 				return err
 			}
