@@ -169,7 +169,7 @@ func (s *Scaffolder) writeFiles(
 	outputDir string,
 	opts ExecuteOptions,
 ) ([]string, error) {
-	files, err := s.collectFiles(tree, renderResult, contexts)
+	files, err := collectFiles(tree, renderResult, contexts)
 	if err != nil {
 		return nil, err
 	}
@@ -188,7 +188,7 @@ func (s *Scaffolder) writeFiles(
 	return written, nil
 }
 
-func (s *Scaffolder) collectFiles(
+func collectFiles(
 	tree *template.Node,
 	renderResult *template.RenderResult,
 	contexts template.RenderContexts,
@@ -196,14 +196,14 @@ func (s *Scaffolder) collectFiles(
 	var collected []template.RenderedFile
 	seen := make(map[string]string)
 
-	if err := s.collectNodeFiles(tree, renderResult, contexts, "", seen, &collected); err != nil {
+	if err := collectNodeFiles(tree, renderResult, contexts, "", seen, &collected); err != nil {
 		return nil, err
 	}
 
 	return collected, nil
 }
 
-func (s *Scaffolder) collectNodeFiles(
+func collectNodeFiles(
 	node *template.Node,
 	renderResult *template.RenderResult,
 	contexts template.RenderContexts,
@@ -231,11 +231,11 @@ func (s *Scaffolder) collectNodeFiles(
 	}
 
 	for _, child := range node.Children {
-		childRelDir, err := s.resolveNodeOutputDir(child, contexts, relDir)
+		childRelDir, err := resolveNodeOutputDir(child, contexts, relDir)
 		if err != nil {
 			return err
 		}
-		if err := s.collectNodeFiles(child, renderResult, contexts, childRelDir, seen, collected); err != nil {
+		if err := collectNodeFiles(child, renderResult, contexts, childRelDir, seen, collected); err != nil {
 			return err
 		}
 	}
@@ -243,7 +243,7 @@ func (s *Scaffolder) collectNodeFiles(
 	return nil
 }
 
-func (s *Scaffolder) resolveNodeOutputDir(
+func resolveNodeOutputDir(
 	node *template.Node,
 	contexts template.RenderContexts,
 	parentDir string,
