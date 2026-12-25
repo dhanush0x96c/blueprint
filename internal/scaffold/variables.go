@@ -12,20 +12,23 @@ type variablePipeline struct {
 	tree         *template.Node
 	engine       Engine
 	promptEngine *prompt.Engine
-	opts         PrepareOptions
+	variables    vars.Variables
+	interactive  bool
 }
 
 func newVariablePipeline(
 	tree *template.Node,
 	engine Engine,
 	promptEngine *prompt.Engine,
-	opts PrepareOptions,
+	variables vars.Variables,
+	interactive bool,
 ) *variablePipeline {
 	return &variablePipeline{
 		tree:         tree,
 		engine:       engine,
 		promptEngine: promptEngine,
-		opts:         opts,
+		variables:    variables,
+		interactive:  interactive,
 	}
 }
 
@@ -50,10 +53,10 @@ func (p *variablePipeline) Collect() (template.RenderContexts, error) {
 func (p *variablePipeline) collectors() []vars.Collector {
 	collectors := []vars.Collector{
 		vars.NewDefaultCollector(p.tree),
-		vars.NewCLICollector(p.tree, p.opts.Variables),
+		vars.NewCLICollector(p.tree, p.variables),
 	}
 
-	if p.opts.Interactive {
+	if p.interactive {
 		collectors = append(collectors, vars.NewPromptCollector(p.tree, p.promptEngine))
 	}
 

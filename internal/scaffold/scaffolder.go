@@ -64,12 +64,23 @@ type Result struct {
 
 // Prepare resolves the template tree, collects variables, and determines the output directory.
 func (s *Scaffolder) Prepare(loaded *template.LoadedTemplate, opts PrepareOptions) (*Plan, error) {
-	tree, err := s.resolveTemplateTree(loaded, opts)
+	confirm := confirmDefaultIncludes
+	if opts.Interactive {
+		confirm = s.promptEngine.PromptIncludes
+	}
+	confirm = withIncludeOverrides(opts.EnabledIncludes, confirm)
+
+	tree, err := s.engine.Compose(loaded, confirm)
 	if err != nil {
 		return nil, err
 	}
 
-	contexts, err := s.collectVariables(tree, opts)
+	if err := s.engine.ValidateTree(tree); err != nil {
+		return nil, fmt.Errorf("validation failed: %w", err)
+	}
+
+	pipeline := newVariablePipeline(tree, s.engine, s.promptEngine, opts.Variables, opts.Interactive)
+	contexts, err := pipeline.Collect()
 	if err != nil {
 		return nil, err
 	}
@@ -105,25 +116,6 @@ func (s *Scaffolder) Execute(plan *Plan, opts ExecuteOptions) (*Result, error) {
 		FilesWritten: written,
 		PostInitCmds: plan.Tree.AllPostInit(),
 	}, nil
-}
-
-func (s *Scaffolder) resolveTemplateTree(loaded *template.LoadedTemplate, opts PrepareOptions) (*template.Node, error) {
-	confirm := confirmDefaultIncludes
-	if opts.Interactive {
-		confirm = s.promptEngine.PromptIncludes
-	}
-	confirm = withIncludeOverrides(opts.EnabledIncludes, confirm)
-
-	tree, err := s.engine.Compose(loaded, confirm)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := s.engine.ValidateTree(tree); err != nil {
-		return nil, fmt.Errorf("validation failed: %w", err)
-	}
-
-	return tree, nil
 }
 
 func confirmDefaultIncludes(includes []template.Include) ([]template.Include, error) {
@@ -168,11 +160,6 @@ func withIncludeOverrides(
 
 		return append(enabled, chosen...), nil
 	}
-}
-
-func (s *Scaffolder) collectVariables(tree *template.Node, opts PrepareOptions) (template.RenderContexts, error) {
-	pipeline := newVariablePipeline(tree, s.engine, s.promptEngine, opts)
-	return pipeline.Collect()
 }
 
 func (s *Scaffolder) render(tree *template.Node, contexts template.RenderContexts) (*template.RenderResult, error) {
