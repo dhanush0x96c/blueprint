@@ -102,9 +102,9 @@ func (s *Scaffolder) Prepare(loaded *template.LoadedTemplate, opts PrepareOption
 
 // Execute renders the prepared template tree and writes its files to disk (unless DryRun is set).
 func (s *Scaffolder) Execute(plan *Plan, opts ExecuteOptions) (*Result, error) {
-	renderResult, err := s.render(plan.Tree, plan.Contexts)
+	renderResult, err := s.engine.RenderNode(plan.Tree, plan.Contexts)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to render template tree: %w", err)
 	}
 
 	written, err := s.writeFiles(plan.Tree, renderResult, plan.Contexts, plan.OutputDir, opts)
@@ -160,14 +160,6 @@ func withIncludeOverrides(
 
 		return append(enabled, chosen...), nil
 	}
-}
-
-func (s *Scaffolder) render(tree *template.Node, contexts template.RenderContexts) (*template.RenderResult, error) {
-	renderResult, err := s.engine.RenderNode(tree, contexts)
-	if err != nil {
-		return nil, fmt.Errorf("failed to render template tree: %w", err)
-	}
-	return renderResult, nil
 }
 
 func (s *Scaffolder) writeFiles(
