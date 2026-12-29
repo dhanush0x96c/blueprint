@@ -3,32 +3,31 @@ package scaffold
 import (
 	"fmt"
 
-	"github.com/dhanush0x96c/blueprint/internal/prompt"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/vars"
 )
 
 type variablePipeline struct {
-	tree         *template.Node
-	engine       Engine
-	promptEngine *prompt.Engine
-	variables    vars.Variables
-	interactive  bool
+	tree        *template.Node
+	engine      Engine
+	prompter    vars.Prompter
+	variables   vars.Variables
+	interactive bool
 }
 
 func newVariablePipeline(
 	tree *template.Node,
 	engine Engine,
-	promptEngine *prompt.Engine,
+	prompter vars.Prompter,
 	variables vars.Variables,
 	interactive bool,
 ) *variablePipeline {
 	return &variablePipeline{
-		tree:         tree,
-		engine:       engine,
-		promptEngine: promptEngine,
-		variables:    variables,
-		interactive:  interactive,
+		tree:        tree,
+		engine:      engine,
+		prompter:    prompter,
+		variables:   variables,
+		interactive: interactive,
 	}
 }
 
@@ -57,7 +56,7 @@ func (p *variablePipeline) collectors() []vars.Collector {
 	}
 
 	if p.interactive {
-		collectors = append(collectors, vars.NewPromptCollector(p.tree, p.promptEngine))
+		collectors = append(collectors, vars.NewPromptCollector(p.tree, p.prompter))
 	}
 
 	return collectors

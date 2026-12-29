@@ -4,7 +4,6 @@ package scaffold
 import (
 	"fmt"
 
-	"github.com/dhanush0x96c/blueprint/internal/prompt"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/vars"
 )
@@ -17,19 +16,25 @@ type Engine interface {
 	RenderNode(node *template.Node, contexts template.RenderContexts) (*template.RenderResult, error)
 }
 
-// Scaffolder orchestrates the complete scaffolding process
-type Scaffolder struct {
-	engine       Engine
-	promptEngine *prompt.Engine
-	writer       *Writer
+// Prompter defines the interactive prompting operations required by Scaffolder.
+type Prompter interface {
+	vars.Prompter
+	PromptIncludes(includes []template.Include) ([]template.Include, error)
 }
 
-// NewScaffolder creates a new scaffolder with the given template engine.
-func NewScaffolder(eng Engine) *Scaffolder {
+// Scaffolder orchestrates the complete scaffolding process
+type Scaffolder struct {
+	engine   Engine
+	prompter Prompter
+	writer   *Writer
+}
+
+// NewScaffolder creates a new scaffolder with the given template engine and prompter.
+func NewScaffolder(eng Engine, prompter Prompter) *Scaffolder {
 	return &Scaffolder{
-		engine:       eng,
-		promptEngine: prompt.NewEngine(),
-		writer:       NewWriter(),
+		engine:   eng,
+		prompter: prompter,
+		writer:   NewWriter(),
 	}
 }
 
@@ -65,7 +70,7 @@ type Result struct {
 func (s *Scaffolder) Prepare(loaded *template.LoadedTemplate, opts PrepareOptions) (*Plan, error) {
 	confirm := confirmDefaultIncludes
 	if opts.Interactive {
-		confirm = s.promptEngine.PromptIncludes
+		confirm = s.prompter.PromptIncludes
 	}
 	confirm = withIncludeOverrides(opts.EnabledIncludes, confirm)
 
@@ -78,7 +83,7 @@ func (s *Scaffolder) Prepare(loaded *template.LoadedTemplate, opts PrepareOption
 		return nil, fmt.Errorf("validation failed: %w", err)
 	}
 
-	pipeline := newVariablePipeline(tree, s.engine, s.promptEngine, opts.Variables, opts.Interactive)
+	pipeline := newVariablePipeline(tree, s.engine, s.prompter, opts.Variables, opts.Interactive)
 	contexts, err := pipeline.Collect()
 	if err != nil {
 		return nil, err

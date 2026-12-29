@@ -5,6 +5,7 @@ import (
 
 	"github.com/dhanush0x96c/blueprint/internal/app"
 	"github.com/dhanush0x96c/blueprint/internal/cli"
+	"github.com/dhanush0x96c/blueprint/internal/prompt"
 	"github.com/dhanush0x96c/blueprint/internal/scaffold"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/template/engine"
@@ -58,7 +59,7 @@ func NewAddCmd(appCtx *app.Context) *cobra.Command {
 				return fmt.Errorf("add template %q: template is of type %q, expected %q", templateName, loaded.Template.Type, template.TypeAddon)
 			}
 
-			scaffolder := scaffold.NewScaffolder(eng)
+			scaffolder := scaffold.NewScaffolder(eng, prompt.NewEngine())
 			plan, err := scaffolder.Prepare(loaded, scaffold.PrepareOptions{
 				OutputDir:       target,
 				Variables:       parsedVars,

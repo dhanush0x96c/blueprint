@@ -7,17 +7,22 @@ import (
 	"github.com/dhanush0x96c/blueprint/internal/template"
 )
 
+// Prompter defines the interactive variable prompting operation required by PromptCollector.
+type Prompter interface {
+	PromptVariables(group prompt.VariableGroup) (*template.Context, error)
+}
+
 // PromptCollector interactively prompts users for missing variables.
 type PromptCollector struct {
-	tree   *template.Node
-	engine *prompt.Engine
+	tree     *template.Node
+	prompter Prompter
 }
 
 // NewPromptCollector creates a new PromptCollector.
-func NewPromptCollector(tree *template.Node, engine *prompt.Engine) *PromptCollector {
+func NewPromptCollector(tree *template.Node, prompter Prompter) *PromptCollector {
 	return &PromptCollector{
-		tree:   tree,
-		engine: engine,
+		tree:     tree,
+		prompter: prompter,
 	}
 }
 
@@ -30,7 +35,7 @@ func (c *PromptCollector) Collect(contexts template.RenderContexts) error {
 			return nil
 		}
 
-		prompted, err := c.engine.PromptVariables(group)
+		prompted, err := c.prompter.PromptVariables(group)
 		if err != nil {
 			return fmt.Errorf("failed to collect variables for %s: %w", node.Template.Name, err)
 		}
