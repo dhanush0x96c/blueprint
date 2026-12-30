@@ -22,6 +22,7 @@ func NewListCmd(appCtx *app.Context) *cobra.Command {
 		Short: "List available templates",
 		Long:  "List available templates, optionally filtered by type, source, and tags.",
 		Args:  cobra.MaximumNArgs(1),
+		// TODO: extract RunE into a runList helper.
 		RunE: func(cmd *cobra.Command, args []string) error {
 			var filterType template.Type
 			showType := len(args) == 0

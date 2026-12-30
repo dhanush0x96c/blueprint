@@ -9,6 +9,8 @@ import (
 	"github.com/dhanush0x96c/blueprint/internal/template"
 )
 
+// TODO: make RenderError generic (accept message and optional hint strings) and move error classification into cmd/errors.go.
+
 // RenderError dispatches the given error to the appropriate renderer based on its type.
 func RenderError(w io.Writer, err error) {
 	var templateNotFoundErr *template.NotFoundError

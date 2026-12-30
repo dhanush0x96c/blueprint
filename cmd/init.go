@@ -28,6 +28,7 @@ func NewInitCmd(appCtx *app.Context) *cobra.Command {
 		Short: "Initialize a new project",
 		Long:  `Initialize a new project from a template.`,
 		Args:  cobra.RangeArgs(1, 2),
+		// TODO: extract RunE into a runInit helper.
 		RunE: func(cmd *cobra.Command, args []string) error {
 			templateName := args[0]
 

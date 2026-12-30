@@ -1,6 +1,8 @@
 // Package cli provides CLI validation logic and error types.
 package cli
 
+// TODO: squash internal/cli (errors, flags, validation, and tests) into cmd once error classification and exit codes move out of internal/ui.
+
 import "fmt"
 
 // InvalidTemplateTypeError is returned when an invalid template type is provided.

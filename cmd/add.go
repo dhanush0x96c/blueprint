@@ -29,6 +29,7 @@ func NewAddCmd(appCtx *app.Context) *cobra.Command {
 		Short: "Add an addon to a project",
 		Long:  `Add an addon template to an existing project directory.`,
 		Args:  cobra.ExactArgs(1),
+		// TODO: extract RunE into a runAdd helper.
 		RunE: func(cmd *cobra.Command, args []string) error {
 			templateName := args[0]
 

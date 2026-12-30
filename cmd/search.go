@@ -32,6 +32,7 @@ func NewSearchCmd(appCtx *app.Context) *cobra.Command {
 		Short: "Search remote template repositories on GitHub",
 		Long:  "Search remote template repositories on GitHub tagged with the bp-template topic.",
 		Args:  cobra.MaximumNArgs(1),
+		// TODO: extract RunE into a runSearch helper.
 		RunE: func(cmd *cobra.Command, args []string) error {
 			var query string
 			if len(args) == 1 {
