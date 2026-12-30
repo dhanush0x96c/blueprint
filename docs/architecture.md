@@ -30,7 +30,7 @@ flowchart TD
 
 ## Entrypoint & Runtime Wiring
 
-1. `cmd/bp/main.go` calls `cmd.Execute()`, which builds the Cobra root command (`cmd.NewRootCmd()`), runs it, formats any error with `ui.RenderError`, and exits with `ui.ExitCode`.
+1. `cmd/bp/main.go` calls `cmd.Execute()`, which builds the Cobra root command (`cmd.NewRootCmd()`), runs it, formats any error with `ui.RenderError`, and exits with `cmd.ExitCode`.
 2. `PersistentPreRunE` loads configuration via `config.Loader` in order: OS defaults -> config file -> environment variables (`BLUEPRINT_*`, `GITHUB_TOKEN`) -> CLI args.
    - Default config file: `<os.UserConfigDir()>/blueprint/config.yaml` (override with `--config` or `BLUEPRINT_CONFIG`; missing file is ignored).
    - Default directories: `templates_dir` at `<os.UserConfigDir()>/blueprint/templates` and `cache_dir` at `<os.UserCacheDir()>/blueprint` (override with `BLUEPRINT_TEMPLATES_DIR` / `BLUEPRINT_CACHE_DIR`).
@@ -52,7 +52,7 @@ Implemented subcommands:
 
 | Package                        | Responsibility                                                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `cmd/`                         | Cobra commands (`root`, `init`, `add`, `list`, `search`, `version`); `--var`, `--include`, `--exclude` flags                       |
+| `cmd/`                         | Cobra commands (`root`, `init`, `add`, `list`, `search`, `version`); `--var`, `--include`, `--exclude` flags; exit codes           |
 | `internal/app/`                | Runtime `Context`, `Options`, and dependency injection wiring                                                                      |
 | `internal/config/`             | Layered config loader and OS-aware default paths                                                                                   |
 | `internal/builtin/templates/`  | `//go:embed all:*` embedded project and addon templates                                                                            |
@@ -69,7 +69,7 @@ Implemented subcommands:
 | `internal/vars/`               | Variable `Collector` stages (`default`, `cli`, `prompt`) and top-down inheritance                                                  |
 | `internal/prompt/`             | Interactive `charmbracelet/huh` forms for addon selection and variable entry                                                       |
 | `internal/cli/`                | CLI argument/directory validation (`ValidateTemplateTypeArg`, `ValidateEmptyOrNewDir`, `ValidateExistingDir`) and typed CLI errors |
-| `internal/ui/`                 | Terminal rendering (`RenderTemplateList`, `RenderResult`, `RenderError`) and exit codes                                            |
+| `internal/ui/`                 | Terminal rendering (`RenderTemplateList`, `RenderResult`, `RenderError`)                                                           |
 | `internal/version/`            | Build-time `Version`, `GitCommit`, and `BuildDate` variables                                                                       |
 | `internal/testutil/`           | Shared test fakes, builders, and helpers                                                                                           |
 
@@ -126,4 +126,4 @@ flowchart LR
 
 ## Error Handling & Exit Codes
 
-`ui.RenderError` provides tailored hints for `*template.NotFoundError`, `*cli.InvalidTemplateTypeError`, and `*cli.InvalidArgumentError`, falling back to `error: <msg>`. `ui.ExitCode` maps `*template.NotFoundError` to `3` (`ExitTemplateNotFound`) and the CLI validation errors to `2` (`ExitInvalidArguments`), returning `1` (`ExitGeneralError`) for other failures (`ExitSuccess = 0`, `ExitValidationFailed = 4`, `ExitFilesystemError = 5`, and `ExitInterrupted = 130` are defined as constants for future mapping).
+`ui.RenderError` provides tailored hints for `*template.NotFoundError`, `*cli.InvalidTemplateTypeError`, and `*cli.InvalidArgumentError`, falling back to `error: <msg>`. `cmd.ExitCode` maps `*template.NotFoundError` to `3` (`ExitTemplateNotFound`) and the CLI validation errors to `2` (`ExitInvalidArguments`), returning `1` (`ExitGeneralError`) for other failures (`ExitSuccess = 0`, `ExitValidationFailed = 4`, `ExitFilesystemError = 5`, and `ExitInterrupted = 130` are defined as constants for future mapping).

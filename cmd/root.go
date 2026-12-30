@@ -73,7 +73,7 @@ func Execute() int {
 	cmd := NewRootCmd()
 	if err := cmd.Execute(); err != nil {
 		ui.RenderError(cmd.ErrOrStderr(), err)
-		return ui.ExitCode(err)
+		return ExitCode(err)
 	}
-	return ui.ExitSuccess
+	return ExitSuccess
 }

@@ -1,4 +1,4 @@
-package ui
+package cmd
 
 import (
 	"errors"
@@ -7,9 +7,7 @@ import (
 	"github.com/dhanush0x96c/blueprint/internal/template"
 )
 
-// TODO: move exit code constants and ExitCode mapping into cmd (e.g. cmd/errors.go).
-
-// Exit codes as documented in docs/cli.md
+// Exit codes as documented in docs/cli.md.
 const (
 	ExitSuccess          = 0
 	ExitGeneralError     = 1
