@@ -30,7 +30,7 @@ flowchart TD
 
 ## Entrypoint & Runtime Wiring
 
-1. `cmd/bp/main.go` calls `cmd.Execute()`, which builds the Cobra root command (`cmd.NewRootCmd()`), runs it, formats any error with `ui.RenderError`, and exits with `cmd.ExitCode`.
+1. `cmd/bp/main.go` calls `cmd.Execute()`, which builds the Cobra root command (`cmd.NewRootCmd()`), runs it, classifies any error with `classifyError`, renders it with `ui.RenderError`, and returns the classified exit code.
 2. `PersistentPreRunE` loads configuration via `config.Loader` in order: OS defaults -> config file -> environment variables (`BLUEPRINT_*`, `GITHUB_TOKEN`) -> CLI args.
    - Default config file: `<os.UserConfigDir()>/blueprint/config.yaml` (override with `--config` or `BLUEPRINT_CONFIG`; missing file is ignored).
    - Default directories: `templates_dir` at `<os.UserConfigDir()>/blueprint/templates` and `cache_dir` at `<os.UserCacheDir()>/blueprint` (override with `BLUEPRINT_TEMPLATES_DIR` / `BLUEPRINT_CACHE_DIR`).
@@ -126,4 +126,4 @@ flowchart LR
 
 ## Error Handling & Exit Codes
 
-`ui.RenderError` provides tailored hints for `*template.NotFoundError`, `*cli.InvalidTemplateTypeError`, and `*cli.InvalidArgumentError`, falling back to `error: <msg>`. `cmd.ExitCode` maps `*template.NotFoundError` to `3` (`ExitTemplateNotFound`) and the CLI validation errors to `2` (`ExitInvalidArguments`), returning `1` (`ExitGeneralError`) for other failures (`ExitSuccess = 0`, `ExitValidationFailed = 4`, `ExitFilesystemError = 5`, and `ExitInterrupted = 130` are defined as constants for future mapping).
+`cmd/errors.go` classifies errors via `classifyError` into an exit code, message, and optional hint, and `cmd.Execute()` passes the message and hint to the generic `ui.RenderError` helper (which prints `✗ <msg>` and an optional `Hint:` section). `*template.NotFoundError` maps to `3` (`ExitTemplateNotFound`), `*cli.InvalidTemplateTypeError` and `*cli.InvalidArgumentError` map to `2` (`ExitInvalidArguments`), and all other errors fall back to `1` (`ExitGeneralError`) with `err.Error()` (`ExitSuccess = 0`, `ExitValidationFailed = 4`, `ExitFilesystemError = 5`, and `ExitInterrupted = 130` are defined as constants for future mapping).

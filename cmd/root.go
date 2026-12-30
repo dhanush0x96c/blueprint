@@ -72,8 +72,9 @@ func NewRootCmd() *cobra.Command {
 func Execute() int {
 	cmd := NewRootCmd()
 	if err := cmd.Execute(); err != nil {
-		ui.RenderError(cmd.ErrOrStderr(), err)
-		return ExitCode(err)
+		classified := classifyError(err)
+		ui.RenderError(cmd.ErrOrStderr(), classified.msg, classified.hint)
+		return classified.code
 	}
 	return ExitSuccess
 }
