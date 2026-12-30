@@ -2,9 +2,9 @@ package cmd
 
 import (
 	"fmt"
-	"os"
 	"strings"
 
+	"github.com/dhanush0x96c/blueprint/internal/app"
 	"github.com/dhanush0x96c/blueprint/internal/cli"
 	"github.com/dhanush0x96c/blueprint/internal/search"
 	"github.com/dhanush0x96c/blueprint/internal/ui"
@@ -18,7 +18,7 @@ const (
 )
 
 // NewSearchCmd creates the search command.
-func NewSearchCmd() *cobra.Command {
+func NewSearchCmd(appCtx *app.Context) *cobra.Command {
 	var (
 		limit        int
 		sortBy       string
@@ -68,7 +68,11 @@ func NewSearchCmd() *cobra.Command {
 				}
 			}
 
-			searcher, err := search.NewGitHubSearcher(os.Getenv("GITHUB_TOKEN"))
+			var token string
+			if appCtx.Config != nil {
+				token = appCtx.Config.GitHubToken
+			}
+			searcher, err := search.NewGitHubSearcher(token)
 			if err != nil {
 				return err
 			}

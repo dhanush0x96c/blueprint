@@ -62,6 +62,9 @@ func (l *Loader) applyEnv(cfg *Config) error {
 	if val, ok := os.LookupEnv(l.envKey("CACHE_DIR")); ok && val != "" {
 		cfg.CacheDir = val
 	}
+	if val, ok := os.LookupEnv("GITHUB_TOKEN"); ok && val != "" {
+		cfg.GitHubToken = val
+	}
 
 	return nil
 }

@@ -31,9 +31,10 @@ flowchart TD
 ## Entrypoint & Runtime Wiring
 
 1. `cmd/bp/main.go` calls `cmd.Execute()`, which builds the Cobra root command (`cmd.NewRootCmd()`), runs it, formats any error with `ui.RenderError`, and exits with `ui.ExitCode`.
-2. `PersistentPreRunE` loads configuration via `config.Loader` in order: OS defaults -> config file -> environment variables (`BLUEPRINT_*`) -> CLI args.
+2. `PersistentPreRunE` loads configuration via `config.Loader` in order: OS defaults -> config file -> environment variables (`BLUEPRINT_*`, `GITHUB_TOKEN`) -> CLI args.
    - Default config file: `<os.UserConfigDir()>/blueprint/config.yaml` (override with `--config` or `BLUEPRINT_CONFIG`; missing file is ignored).
    - Default directories: `templates_dir` at `<os.UserConfigDir()>/blueprint/templates` and `cache_dir` at `<os.UserCacheDir()>/blueprint` (override with `BLUEPRINT_TEMPLATES_DIR` / `BLUEPRINT_CACHE_DIR`).
+   - `GITHUB_TOKEN` is read exclusively from the environment (not YAML config) and exposed via `app.Context.Config.GitHubToken` for `bp search`.
 3. `app.NewContext(cfg, opts)` constructs the three template sources and wires both discovery and resolution:
    - **Sources**: `user` (`cfg.TemplatesDir`), `downloaded` (`cfg.CacheDir`), and `builtin` (embedded `embed.FS`).
    - **Discoverer** (`catalog.MultiSourceDiscoverer`): scans `user`, `downloaded`, and `builtin` for `list`.
