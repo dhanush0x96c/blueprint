@@ -8,68 +8,28 @@ import (
 	"github.com/spf13/cobra"
 )
 
+type listOptions struct {
+	sourceFilter string
+	quiet        bool
+	tags         []string
+}
+
 // NewListCmd creates the list command.
 func NewListCmd(appCtx *app.Context) *cobra.Command {
-	var (
-		sourceFilter string
-		quiet        bool
-		tags         []string
-	)
+	var opts listOptions
 
 	cmd := &cobra.Command{
 		Use:   "list [projects|addons]",
 		Short: "List available templates",
 		Long:  "List available templates, optionally filtered by type, source, and tags.",
 		Args:  cobra.MaximumNArgs(1),
-		// TODO: extract RunE into a runList helper.
 		RunE: func(cmd *cobra.Command, args []string) error {
-			var filterType template.Type
-			showType := len(args) == 0
-			if !showType {
-				t, err := validateTemplateTypeArg(args[0])
-				if err != nil {
-					return err
-				}
-				filterType = t
-			}
-
-			groups, err := appCtx.Discoverer.Discover(catalog.DiscoverOptions{
-				Type:         filterType,
-				Source:       catalog.SourceType(sourceFilter),
-				Tags:         tags,
-				IgnoreErrors: true,
-			})
-			if err != nil {
-				return err
-			}
-
-			uiGroups := make([]ui.TemplateListGroup, 0, len(groups))
-			for _, g := range groups {
-				if g.Count == 0 {
-					continue
-				}
-
-				entries := make([]ui.TemplateListEntry, 0, len(g.Results))
-				for _, res := range g.Results {
-					entries = append(entries, ui.TemplateListEntry{
-						Name:        res.Metadata.Name,
-						Type:        res.Metadata.Type,
-						Description: res.Metadata.Description,
-					})
-				}
-				uiGroups = append(uiGroups, ui.TemplateListGroup{
-					Source:  g.Source,
-					Entries: entries,
-				})
-			}
-
-			ui.RenderTemplateList(cmd.OutOrStdout(), uiGroups, quiet, showType)
-			return nil
+			return runList(cmd, appCtx, args, opts)
 		},
 	}
 
 	cmd.Flags().StringVarP(
-		&sourceFilter,
+		&opts.sourceFilter,
 		"source",
 		"s",
 		"",
@@ -77,7 +37,7 @@ func NewListCmd(appCtx *app.Context) *cobra.Command {
 	)
 
 	cmd.Flags().BoolVarP(
-		&quiet,
+		&opts.quiet,
 		"quiet",
 		"q",
 		false,
@@ -85,7 +45,7 @@ func NewListCmd(appCtx *app.Context) *cobra.Command {
 	)
 
 	cmd.Flags().StringSliceVarP(
-		&tags,
+		&opts.tags,
 		"tags",
 		"t",
 		nil,
@@ -93,4 +53,49 @@ func NewListCmd(appCtx *app.Context) *cobra.Command {
 	)
 
 	return cmd
+}
+
+func runList(cmd *cobra.Command, appCtx *app.Context, args []string, opts listOptions) error {
+	var filterType template.Type
+	showType := len(args) == 0
+	if !showType {
+		t, err := validateTemplateTypeArg(args[0])
+		if err != nil {
+			return err
+		}
+		filterType = t
+	}
+
+	groups, err := appCtx.Discoverer.Discover(catalog.DiscoverOptions{
+		Type:         filterType,
+		Source:       catalog.SourceType(opts.sourceFilter),
+		Tags:         opts.tags,
+		IgnoreErrors: true,
+	})
+	if err != nil {
+		return err
+	}
+
+	uiGroups := make([]ui.TemplateListGroup, 0, len(groups))
+	for _, g := range groups {
+		if g.Count == 0 {
+			continue
+		}
+
+		entries := make([]ui.TemplateListEntry, 0, len(g.Results))
+		for _, res := range g.Results {
+			entries = append(entries, ui.TemplateListEntry{
+				Name:        res.Metadata.Name,
+				Type:        res.Metadata.Type,
+				Description: res.Metadata.Description,
+			})
+		}
+		uiGroups = append(uiGroups, ui.TemplateListGroup{
+			Source:  g.Source,
+			Entries: entries,
+		})
+	}
+
+	ui.RenderTemplateList(cmd.OutOrStdout(), uiGroups, opts.quiet, showType)
+	return nil
 }

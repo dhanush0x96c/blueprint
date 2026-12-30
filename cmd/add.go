@@ -12,91 +12,38 @@ import (
 	"github.com/spf13/cobra"
 )
 
+type addOptions struct {
+	target       string
+	force        bool
+	yes          bool
+	varFlags     []string
+	includeFlags []string
+	excludeFlags []string
+}
+
 // NewAddCmd creates the add command.
 func NewAddCmd(appCtx *app.Context) *cobra.Command {
-	var (
-		target       string
-		force        bool
-		yes          bool
-		varFlags     []string
-		includeFlags []string
-		excludeFlags []string
-	)
+	var opts addOptions
 
 	cmd := &cobra.Command{
 		Use:   "add <template>",
 		Short: "Add an addon to a project",
 		Long:  `Add an addon template to an existing project directory.`,
 		Args:  cobra.ExactArgs(1),
-		// TODO: extract RunE into a runAdd helper.
 		RunE: func(cmd *cobra.Command, args []string) error {
-			templateName := args[0]
-
-			if target == "" {
-				return fmt.Errorf("invalid target flag: empty directory path")
-			}
-
-			if err := validateExistingDir(target); err != nil {
-				return err
-			}
-
-			parsedVars, err := parseVarFlags(varFlags)
-			if err != nil {
-				return err
-			}
-
-			enabledIncludes, err := parseIncludeFlags(includeFlags, excludeFlags)
-			if err != nil {
-				return err
-			}
-
-			eng := engine.NewEngine(appCtx.Resolver)
-			loaded, err := eng.LoadTemplate(template.Ref(templateName))
-			if err != nil {
-				return fmt.Errorf("add template %q: %w", templateName, err)
-			}
-			if loaded.Template.Type != template.TypeAddon {
-				return fmt.Errorf("add template %q: template is of type %q, expected %q", templateName, loaded.Template.Type, template.TypeAddon)
-			}
-
-			scaffolder := scaffold.NewScaffolder(eng, prompt.NewEngine())
-			plan, err := scaffolder.Prepare(loaded, scaffold.PrepareOptions{
-				OutputDir:       target,
-				Variables:       parsedVars,
-				EnabledIncludes: enabledIncludes,
-				Interactive:     !yes,
-			})
-			if err != nil {
-				return fmt.Errorf("add template %q: %w", templateName, err)
-			}
-
-			result, err := scaffolder.Execute(plan, scaffold.ExecuteOptions{
-				DryRun:    appCtx.Options.DryRun,
-				Overwrite: force,
-			})
-			if err != nil {
-				return fmt.Errorf("add template %q: %w", templateName, err)
-			}
-
-			if appCtx.Options.DryRun {
-				ui.RenderDryRunResult(cmd.OutOrStdout(), result)
-			} else {
-				ui.RenderResult(cmd.OutOrStdout(), result)
-			}
-
-			return nil
+			return runAdd(cmd, appCtx, args, opts)
 		},
 	}
 
 	cmd.Flags().StringVar(
-		&target,
+		&opts.target,
 		"target",
 		".",
 		"Target directory",
 	)
 
 	cmd.Flags().BoolVarP(
-		&force,
+		&opts.force,
 		"force",
 		"f",
 		false,
@@ -104,7 +51,7 @@ func NewAddCmd(appCtx *app.Context) *cobra.Command {
 	)
 
 	cmd.Flags().BoolVarP(
-		&yes,
+		&opts.yes,
 		"yes",
 		"y",
 		false,
@@ -112,25 +59,83 @@ func NewAddCmd(appCtx *app.Context) *cobra.Command {
 	)
 
 	cmd.Flags().StringArrayVar(
-		&varFlags,
+		&opts.varFlags,
 		"var",
 		nil,
 		`Set a template variable (format: key=value)`,
 	)
 
 	cmd.Flags().StringArrayVar(
-		&includeFlags,
+		&opts.includeFlags,
 		"include",
 		nil,
 		`Include a template addon (format: template-name)`,
 	)
 
 	cmd.Flags().StringArrayVar(
-		&excludeFlags,
+		&opts.excludeFlags,
 		"exclude",
 		nil,
 		`Exclude a template addon (format: template-name)`,
 	)
 
 	return cmd
+}
+
+func runAdd(cmd *cobra.Command, appCtx *app.Context, args []string, opts addOptions) error {
+	templateName := args[0]
+
+	if opts.target == "" {
+		return fmt.Errorf("invalid target flag: empty directory path")
+	}
+
+	if err := validateExistingDir(opts.target); err != nil {
+		return err
+	}
+
+	parsedVars, err := parseVarFlags(opts.varFlags)
+	if err != nil {
+		return err
+	}
+
+	enabledIncludes, err := parseIncludeFlags(opts.includeFlags, opts.excludeFlags)
+	if err != nil {
+		return err
+	}
+
+	eng := engine.NewEngine(appCtx.Resolver)
+	loaded, err := eng.LoadTemplate(template.Ref(templateName))
+	if err != nil {
+		return fmt.Errorf("add template %q: %w", templateName, err)
+	}
+	if loaded.Template.Type != template.TypeAddon {
+		return fmt.Errorf("add template %q: template is of type %q, expected %q", templateName, loaded.Template.Type, template.TypeAddon)
+	}
+
+	scaffolder := scaffold.NewScaffolder(eng, prompt.NewEngine())
+	plan, err := scaffolder.Prepare(loaded, scaffold.PrepareOptions{
+		OutputDir:       opts.target,
+		Variables:       parsedVars,
+		EnabledIncludes: enabledIncludes,
+		Interactive:     !opts.yes,
+	})
+	if err != nil {
+		return fmt.Errorf("add template %q: %w", templateName, err)
+	}
+
+	result, err := scaffolder.Execute(plan, scaffold.ExecuteOptions{
+		DryRun:    appCtx.Options.DryRun,
+		Overwrite: opts.force,
+	})
+	if err != nil {
+		return fmt.Errorf("add template %q: %w", templateName, err)
+	}
+
+	if appCtx.Options.DryRun {
+		ui.RenderDryRunResult(cmd.OutOrStdout(), result)
+	} else {
+		ui.RenderResult(cmd.OutOrStdout(), result)
+	}
+
+	return nil
 }
