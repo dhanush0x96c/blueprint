@@ -1,4 +1,4 @@
-package cli
+package cmd
 
 import (
 	"errors"
@@ -10,20 +10,20 @@ import (
 	"github.com/dhanush0x96c/blueprint/internal/template"
 )
 
-// ValidateTemplateTypeArg checks if the given argument is a valid template type filter.
-func ValidateTemplateTypeArg(arg string) (template.Type, error) {
+// validateTemplateTypeArg checks if the given argument is a valid template type filter.
+func validateTemplateTypeArg(arg string) (template.Type, error) {
 	switch strings.ToLower(arg) {
 	case "projects":
 		return template.TypeProject, nil
 	case "addons":
 		return template.TypeAddon, nil
 	default:
-		return "", &InvalidTemplateTypeError{Type: arg}
+		return "", &invalidTemplateTypeError{Type: arg}
 	}
 }
 
-// ValidateExistingDir ensures dir exists and is a directory.
-func ValidateExistingDir(dir string) error {
+// validateExistingDir ensures dir exists and is a directory.
+func validateExistingDir(dir string) error {
 	info, err := os.Stat(dir)
 	if errors.Is(err, os.ErrNotExist) {
 		return fmt.Errorf("target directory %s does not exist", dir)
@@ -39,8 +39,8 @@ func ValidateExistingDir(dir string) error {
 	return nil
 }
 
-// ValidateEmptyOrNewDir ensures dir either does not exist or is an empty directory.
-func ValidateEmptyOrNewDir(dir string) error {
+// validateEmptyOrNewDir ensures dir either does not exist or is an empty directory.
+func validateEmptyOrNewDir(dir string) error {
 	info, err := os.Stat(dir)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil

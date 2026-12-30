@@ -32,7 +32,6 @@ Module: `github.com/dhanush0x96c/blueprint` | Go 1.26
 | `internal/resolver/`          | Template resolution across sources: `FSResolver`, `ChainResolver`                               |
 | `internal/config/`            | Config loader (env prefix: `BLUEPRINT`), default templates path `~/.config/blueprint/templates` |
 | `internal/builtin/templates/` | `//go:embed all:*` — embedded project/addon templates                                           |
-| `internal/cli/`               | CLI argument validation and error types                                                         |
 | `internal/ui/`                | Terminal output formatting, result and error rendering                                          |
 | `internal/version/`           | Version build metadata (Version, GitCommit, BuildDate)                                          |
 | `internal/testutil/`          | Shared test fakes, helpers, and YAML fixtures reused across package tests                       |

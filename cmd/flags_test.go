@@ -1,9 +1,8 @@
-package cli_test
+package cmd
 
 import (
 	"testing"
 
-	"github.com/dhanush0x96c/blueprint/internal/cli"
 	"github.com/dhanush0x96c/blueprint/internal/vars"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -48,7 +47,7 @@ func TestParseVarFlags(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := cli.ParseVarFlags(tt.flags)
+			got, err := parseVarFlags(tt.flags)
 			if tt.expectedError != "" {
 				require.Error(t, err)
 				assert.Contains(t, err.Error(), tt.expectedError)
@@ -103,7 +102,7 @@ func TestParseIncludeFlags(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := cli.ParseIncludeFlags(tt.includeFlags, tt.excludeFlags)
+			got, err := parseIncludeFlags(tt.includeFlags, tt.excludeFlags)
 			if tt.expectedError != "" {
 				require.Error(t, err)
 				assert.Contains(t, err.Error(), tt.expectedError)

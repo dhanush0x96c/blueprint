@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/dhanush0x96c/blueprint/internal/app"
-	"github.com/dhanush0x96c/blueprint/internal/cli"
 	"github.com/dhanush0x96c/blueprint/internal/prompt"
 	"github.com/dhanush0x96c/blueprint/internal/scaffold"
 	"github.com/dhanush0x96c/blueprint/internal/template"
@@ -36,18 +35,18 @@ func NewInitCmd(appCtx *app.Context) *cobra.Command {
 			if len(args) > 1 {
 				outputDir = args[1]
 				if !force {
-					if err := cli.ValidateEmptyOrNewDir(outputDir); err != nil {
+					if err := validateEmptyOrNewDir(outputDir); err != nil {
 						return fmt.Errorf("init template %q: %w", templateName, err)
 					}
 				}
 			}
 
-			vars, err := cli.ParseVarFlags(varFlags)
+			vars, err := parseVarFlags(varFlags)
 			if err != nil {
 				return err
 			}
 
-			enabledIncludes, err := cli.ParseIncludeFlags(includeFlags, excludeFlags)
+			enabledIncludes, err := parseIncludeFlags(includeFlags, excludeFlags)
 			if err != nil {
 				return err
 			}
@@ -73,7 +72,7 @@ func NewInitCmd(appCtx *app.Context) *cobra.Command {
 			}
 
 			if outputDir == "" && !force {
-				if err := cli.ValidateEmptyOrNewDir(plan.OutputDir); err != nil {
+				if err := validateEmptyOrNewDir(plan.OutputDir); err != nil {
 					return fmt.Errorf("init template %q: %w", templateName, err)
 				}
 			}

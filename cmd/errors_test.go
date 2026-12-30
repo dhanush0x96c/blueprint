@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/dhanush0x96c/blueprint/internal/cli"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/stretchr/testify/assert"
 )
@@ -36,7 +35,7 @@ func TestClassifyError(t *testing.T) {
 		},
 		{
 			name: "invalid template type",
-			err:  &cli.InvalidTemplateTypeError{Type: "bogus"},
+			err:  &invalidTemplateTypeError{Type: "bogus"},
 			want: classifiedError{
 				code: ExitInvalidArguments,
 				msg:  "Invalid template type: bogus",
@@ -45,7 +44,7 @@ func TestClassifyError(t *testing.T) {
 		},
 		{
 			name: "invalid argument",
-			err:  &cli.InvalidArgumentError{Message: "bad arg"},
+			err:  &invalidArgumentError{Message: "bad arg"},
 			want: classifiedError{
 				code: ExitInvalidArguments,
 				msg:  "bad arg",
@@ -53,7 +52,7 @@ func TestClassifyError(t *testing.T) {
 		},
 		{
 			name: "wrapped invalid argument",
-			err:  fmt.Errorf("validate: %w", &cli.InvalidArgumentError{Message: "bad arg"}),
+			err:  fmt.Errorf("validate: %w", &invalidArgumentError{Message: "bad arg"}),
 			want: classifiedError{
 				code: ExitInvalidArguments,
 				msg:  "bad arg",

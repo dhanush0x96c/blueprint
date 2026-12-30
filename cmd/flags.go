@@ -1,4 +1,4 @@
-package cli
+package cmd
 
 import (
 	"fmt"
@@ -7,8 +7,8 @@ import (
 	"github.com/dhanush0x96c/blueprint/internal/vars"
 )
 
-// ParseVarFlags parses --var flag values into structured global, name-scoped, and node-scoped variables.
-func ParseVarFlags(flags []string) (vars.Variables, error) {
+// parseVarFlags parses --var flag values into structured global, name-scoped, and node-scoped variables.
+func parseVarFlags(flags []string) (vars.Variables, error) {
 	parsed := vars.Variables{
 		Global:       make(map[string]string),
 		NameSpecific: make(map[string]map[string]string),
@@ -66,8 +66,8 @@ func parseVarFlag(flag string) (scope, key, value string, err error) {
 	return scope, key, value, nil
 }
 
-// ParseIncludeFlags parses --include and --exclude flag values into a map of template names to enabled state.
-func ParseIncludeFlags(includeFlags, excludeFlags []string) (map[string]bool, error) {
+// parseIncludeFlags parses --include and --exclude flag values into a map of template names to enabled state.
+func parseIncludeFlags(includeFlags, excludeFlags []string) (map[string]bool, error) {
 	if len(includeFlags) == 0 && len(excludeFlags) == 0 {
 		return nil, nil
 	}

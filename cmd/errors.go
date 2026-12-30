@@ -4,9 +4,26 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/dhanush0x96c/blueprint/internal/cli"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 )
+
+// invalidTemplateTypeError is returned when an invalid template type is provided.
+type invalidTemplateTypeError struct {
+	Type string
+}
+
+func (e *invalidTemplateTypeError) Error() string {
+	return fmt.Sprintf("invalid template type: %s", e.Type)
+}
+
+// invalidArgumentError is returned when a CLI flag or argument value is invalid.
+type invalidArgumentError struct {
+	Message string
+}
+
+func (e *invalidArgumentError) Error() string {
+	return e.Message
+}
 
 // Exit codes as documented in docs/cli.md.
 const (
@@ -27,8 +44,8 @@ type classifiedError struct {
 
 func classifyError(err error) classifiedError {
 	var templateNotFoundErr *template.NotFoundError
-	var invalidTemplateTypeErr *cli.InvalidTemplateTypeError
-	var invalidArgErr *cli.InvalidArgumentError
+	var invalidTemplateTypeErr *invalidTemplateTypeError
+	var invalidArgErr *invalidArgumentError
 
 	switch {
 	case errors.As(err, &templateNotFoundErr):

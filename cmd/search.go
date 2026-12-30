@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"github.com/dhanush0x96c/blueprint/internal/app"
-	"github.com/dhanush0x96c/blueprint/internal/cli"
 	"github.com/dhanush0x96c/blueprint/internal/search"
 	"github.com/dhanush0x96c/blueprint/internal/ui"
 	"github.com/spf13/cobra"
@@ -40,7 +39,7 @@ func NewSearchCmd(appCtx *app.Context) *cobra.Command {
 			}
 
 			if limit < minSearchLimit || limit > maxSearchLimit {
-				return &cli.InvalidArgumentError{
+				return &invalidArgumentError{
 					Message: fmt.Sprintf("--limit must be between %d and %d (got %d)", minSearchLimit, maxSearchLimit, limit),
 				}
 			}
@@ -55,7 +54,7 @@ func NewSearchCmd(appCtx *app.Context) *cobra.Command {
 			switch sortBy {
 			case "stars", "updated", "best-match":
 			default:
-				return &cli.InvalidArgumentError{
+				return &invalidArgumentError{
 					Message: fmt.Sprintf("invalid --sort value %q (valid: stars, updated, best-match)", sortBy),
 				}
 			}
@@ -64,7 +63,7 @@ func NewSearchCmd(appCtx *app.Context) *cobra.Command {
 			switch templateType {
 			case "", "project", "addon":
 			default:
-				return &cli.InvalidArgumentError{
+				return &invalidArgumentError{
 					Message: fmt.Sprintf("invalid --type value %q (valid: project, addon)", templateType),
 				}
 			}

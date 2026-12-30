@@ -10,7 +10,6 @@ import (
 	"github.com/dhanush0x96c/blueprint/cmd"
 	"github.com/dhanush0x96c/blueprint/internal/app"
 	"github.com/dhanush0x96c/blueprint/internal/catalog"
-	"github.com/dhanush0x96c/blueprint/internal/cli"
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/testutil"
 	"github.com/fatih/color"
@@ -349,10 +348,6 @@ func TestNewListCmd_InvalidType(t *testing.T) {
 
 	_, _, err := executeCmd(t, appCtx, "unknown")
 	require.Error(t, err)
-
-	var invalidErr *cli.InvalidTemplateTypeError
-	require.ErrorAs(t, err, &invalidErr)
-	assert.Equal(t, "unknown", invalidErr.Type)
 	assert.Equal(t, "invalid template type: unknown", err.Error())
 }
 

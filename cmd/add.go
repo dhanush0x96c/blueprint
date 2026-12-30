@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/dhanush0x96c/blueprint/internal/app"
-	"github.com/dhanush0x96c/blueprint/internal/cli"
 	"github.com/dhanush0x96c/blueprint/internal/prompt"
 	"github.com/dhanush0x96c/blueprint/internal/scaffold"
 	"github.com/dhanush0x96c/blueprint/internal/template"
@@ -37,16 +36,16 @@ func NewAddCmd(appCtx *app.Context) *cobra.Command {
 				return fmt.Errorf("invalid target flag: empty directory path")
 			}
 
-			if err := cli.ValidateExistingDir(target); err != nil {
+			if err := validateExistingDir(target); err != nil {
 				return err
 			}
 
-			parsedVars, err := cli.ParseVarFlags(varFlags)
+			parsedVars, err := parseVarFlags(varFlags)
 			if err != nil {
 				return err
 			}
 
-			enabledIncludes, err := cli.ParseIncludeFlags(includeFlags, excludeFlags)
+			enabledIncludes, err := parseIncludeFlags(includeFlags, excludeFlags)
 			if err != nil {
 				return err
 			}
