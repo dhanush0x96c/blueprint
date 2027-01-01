@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"path"
 	"reflect"
+	"slices"
 
 	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/go-playground/validator/v10"
@@ -213,7 +214,7 @@ func (v *Validator) validateVariableValue(variable template.Variable, value any)
 		if !ok {
 			return fmt.Errorf("expected type %s, got %T", variable.Type, value)
 		}
-		if !containsOption(variable.Options, s) {
+		if !slices.Contains(variable.Options, s) {
 			return fmt.Errorf("contains invalid option %q", s)
 		}
 		return nil
@@ -224,7 +225,7 @@ func (v *Validator) validateVariableValue(variable template.Variable, value any)
 			return fmt.Errorf("expected type %s, got %T", variable.Type, value)
 		}
 		for _, item := range values {
-			if !containsOption(variable.Options, item) {
+			if !slices.Contains(variable.Options, item) {
 				return fmt.Errorf("contains invalid option %q", item)
 			}
 		}
@@ -247,15 +248,6 @@ func isIntegerValue(value any) bool {
 	default:
 		return false
 	}
-}
-
-func containsOption(options []string, value string) bool {
-	for _, option := range options {
-		if option == value {
-			return true
-		}
-	}
-	return false
 }
 
 func normalizeStringSlice(value any) ([]string, bool) {

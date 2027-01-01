@@ -4,6 +4,7 @@ package template
 import (
 	"fmt"
 	"io/fs"
+	"maps"
 )
 
 // Type represents the semantic type of a template
@@ -188,9 +189,7 @@ func (tc *Context) Set(key string, value any) {
 
 // Merge merges another context into this one
 func (tc *Context) Merge(other *Context) {
-	for k, v := range other.Variables {
-		tc.Variables[k] = v
-	}
+	maps.Copy(tc.Variables, other.Variables)
 }
 
 // Ref is a unique string that identifies a template for resolution.
