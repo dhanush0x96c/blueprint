@@ -211,6 +211,21 @@ func TestNewInitCmd_RefusesNonEmptyOutputDir(t *testing.T) {
 	assert.Contains(t, err.Error(), "not empty")
 }
 
+func TestNewInitCmd_RefusesFileOutputDir(t *testing.T) {
+	appCtx, _ := buildInitApp(t)
+
+	filePath := filepath.Join(t.TempDir(), "not-a-dir.txt")
+	require.NoError(t, os.WriteFile(filePath, []byte("hi"), 0o644))
+
+	_, _, err := executeInitCmd(t, appCtx,
+		"my-app", filePath,
+		"--yes",
+		"--var", "app_name=myproject",
+	)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "is not a directory")
+}
+
 func TestNewInitCmd_DerivedOutputDirRefusesNonEmptyDir(t *testing.T) {
 	appCtx, _ := buildInitApp(t)
 

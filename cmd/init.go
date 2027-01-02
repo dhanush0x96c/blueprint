@@ -1,7 +1,10 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
+	"io"
+	"os"
 
 	"github.com/dhanush0x96c/blueprint/internal/app"
 	"github.com/dhanush0x96c/blueprint/internal/prompt"
@@ -135,6 +138,38 @@ func runInit(cmd *cobra.Command, appCtx *app.Context, args []string, opts initOp
 		ui.RenderDryRunResult(cmd.OutOrStdout(), result)
 	} else {
 		ui.RenderResult(cmd.OutOrStdout(), result)
+	}
+
+	return nil
+}
+
+// TODO: move directory precondition validators into a shared use-case layer in internal/app to avoid duplicating them across future clients.
+// validateEmptyOrNewDir ensures dir either does not exist or is an empty directory.
+func validateEmptyOrNewDir(dir string) error {
+	info, err := os.Stat(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("failed to check output directory: %w", err)
+	}
+
+	if !info.IsDir() {
+		return fmt.Errorf("output path %s exists and is not a directory", dir)
+	}
+
+	f, err := os.Open(dir)
+	if err != nil {
+		return fmt.Errorf("failed to open output directory: %w", err)
+	}
+	defer func() { _ = f.Close() }()
+
+	_, err = f.Readdirnames(1)
+	if err == nil {
+		return fmt.Errorf("output directory %s is not empty", dir)
+	}
+	if !errors.Is(err, io.EOF) {
+		return fmt.Errorf("failed to read output directory: %w", err)
 	}
 
 	return nil

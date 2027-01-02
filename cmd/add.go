@@ -1,7 +1,9 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
+	"os"
 
 	"github.com/dhanush0x96c/blueprint/internal/app"
 	"github.com/dhanush0x96c/blueprint/internal/prompt"
@@ -135,6 +137,24 @@ func runAdd(cmd *cobra.Command, appCtx *app.Context, args []string, opts addOpti
 		ui.RenderDryRunResult(cmd.OutOrStdout(), result)
 	} else {
 		ui.RenderResult(cmd.OutOrStdout(), result)
+	}
+
+	return nil
+}
+
+// TODO: move directory precondition validators into a shared use-case layer in internal/app to avoid duplicating them across future clients.
+// validateExistingDir ensures dir exists and is a directory.
+func validateExistingDir(dir string) error {
+	info, err := os.Stat(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("target directory %s does not exist", dir)
+	}
+	if err != nil {
+		return fmt.Errorf("failed to check target directory: %w", err)
+	}
+
+	if !info.IsDir() {
+		return fmt.Errorf("target path %s exists and is not a directory", dir)
 	}
 
 	return nil

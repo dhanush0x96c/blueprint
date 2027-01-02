@@ -4,8 +4,21 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/vars"
 )
+
+// parseTemplateType normalizes a template type filter value, accepting both singular and plural forms.
+func parseTemplateType(arg string) (template.Type, bool) {
+	switch strings.ToLower(strings.TrimSpace(arg)) {
+	case "project", "projects":
+		return template.TypeProject, true
+	case "addon", "addons":
+		return template.TypeAddon, true
+	default:
+		return "", false
+	}
+}
 
 // parseVarFlags parses --var flag values into structured global, name-scoped, and node-scoped variables.
 func parseVarFlags(flags []string) (vars.Variables, error) {
