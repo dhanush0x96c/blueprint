@@ -64,7 +64,9 @@ func parseVarFlags(flags []string) (vars.Variables, error) {
 func parseVarFlag(flag string) (scope, key, value string, err error) {
 	left, value, ok := strings.Cut(flag, "=")
 	if !ok {
-		return "", "", "", fmt.Errorf("invalid variable format %q: expected key=value", flag)
+		return "", "", "", &invalidArgumentError{
+			Message: fmt.Sprintf("invalid variable format %q: expected key=value", flag),
+		}
 	}
 
 	if !strings.Contains(left, ":") {
@@ -73,7 +75,9 @@ func parseVarFlag(flag string) (scope, key, value string, err error) {
 
 	scope, key, ok = strings.Cut(left, ":")
 	if !ok || key == "" {
-		return "", "", "", fmt.Errorf("invalid variable format %q: expected scope:key=value", flag)
+		return "", "", "", &invalidArgumentError{
+			Message: fmt.Sprintf("invalid variable format %q: expected scope:key=value", flag),
+		}
 	}
 
 	return scope, key, value, nil
@@ -90,7 +94,9 @@ func parseIncludeFlags(includeFlags, excludeFlags []string) (map[string]bool, er
 	// Process include flags
 	for _, name := range includeFlags {
 		if name == "" {
-			return nil, fmt.Errorf("invalid include flag: empty template name")
+			return nil, &invalidArgumentError{
+				Message: "invalid include flag: empty template name",
+			}
 		}
 		includes[name] = true
 	}
@@ -98,10 +104,14 @@ func parseIncludeFlags(includeFlags, excludeFlags []string) (map[string]bool, er
 	// Process exclude flags
 	for _, name := range excludeFlags {
 		if name == "" {
-			return nil, fmt.Errorf("invalid exclude flag: empty template name")
+			return nil, &invalidArgumentError{
+				Message: "invalid exclude flag: empty template name",
+			}
 		}
 		if _, exists := includes[name]; exists {
-			return nil, fmt.Errorf("template %q cannot be both included and excluded", name)
+			return nil, &invalidArgumentError{
+				Message: fmt.Sprintf("template %q cannot be both included and excluded", name),
+			}
 		}
 		includes[name] = false
 	}

@@ -88,7 +88,9 @@ func runAdd(cmd *cobra.Command, appCtx *app.Context, args []string, opts addOpti
 	templateName := args[0]
 
 	if opts.target == "" {
-		return fmt.Errorf("invalid target flag: empty directory path")
+		return &invalidArgumentError{
+			Message: "invalid target flag: empty directory path",
+		}
 	}
 
 	if err := validateExistingDir(opts.target); err != nil {
@@ -111,7 +113,10 @@ func runAdd(cmd *cobra.Command, appCtx *app.Context, args []string, opts addOpti
 		return fmt.Errorf("add template %q: %w", templateName, err)
 	}
 	if loaded.Template.Type != template.TypeAddon {
-		return fmt.Errorf("add template %q: template is of type %q, expected %q", templateName, loaded.Template.Type, template.TypeAddon)
+		return &invalidArgumentError{
+			Message: fmt.Sprintf("add template %q: template is of type %q, expected %q", templateName, loaded.Template.Type, template.TypeAddon),
+			Hint:    "Run `bp list addons` to see available addon templates.",
+		}
 	}
 
 	scaffolder := scaffold.NewScaffolder(eng, prompt.NewEngine())

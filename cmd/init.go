@@ -106,7 +106,10 @@ func runInit(cmd *cobra.Command, appCtx *app.Context, args []string, opts initOp
 		return fmt.Errorf("init template %q: %w", templateName, err)
 	}
 	if loaded.Template.Type != template.TypeProject {
-		return fmt.Errorf("init template %q: template is of type %q, expected %q", templateName, loaded.Template.Type, template.TypeProject)
+		return &invalidArgumentError{
+			Message: fmt.Sprintf("init template %q: template is of type %q, expected %q", templateName, loaded.Template.Type, template.TypeProject),
+			Hint:    "Run `bp list projects` to see available project templates.",
+		}
 	}
 
 	scaffolder := scaffold.NewScaffolder(eng, prompt.NewEngine())

@@ -79,6 +79,8 @@ func TestParseVarFlags(t *testing.T) {
 			got, err := parseVarFlags(tt.flags)
 			if tt.expectedError != "" {
 				require.Error(t, err)
+				var invalidArgErr *invalidArgumentError
+				assert.ErrorAs(t, err, &invalidArgErr)
 				assert.Contains(t, err.Error(), tt.expectedError)
 				return
 			}
@@ -134,6 +136,8 @@ func TestParseIncludeFlags(t *testing.T) {
 			got, err := parseIncludeFlags(tt.includeFlags, tt.excludeFlags)
 			if tt.expectedError != "" {
 				require.Error(t, err)
+				var invalidArgErr *invalidArgumentError
+				assert.ErrorAs(t, err, &invalidArgErr)
 				assert.Contains(t, err.Error(), tt.expectedError)
 				return
 			}
