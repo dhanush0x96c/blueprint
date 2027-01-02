@@ -23,6 +23,7 @@ const (
 	ExitGeneralError     = 1
 	ExitInvalidArguments = 2
 	ExitTemplateNotFound = 3
+	// TODO: handle validation, filesystem, and interrupted errors in classifyError (currently reserved in docs/cli.md and fall through to ExitGeneralError).
 	ExitValidationFailed = 4
 	ExitFilesystemError  = 5
 	ExitInterrupted      = 130

@@ -523,20 +523,12 @@ bp list addons --tags database
 Blueprint defines standard exit codes:
 
 - `0` - Success
-- `1` - General error (runtime failures, validation errors, filesystem issues)
-- `2` - Misuse of command (invalid arguments or unsupported template type)
+- `1` - General error
+- `2` - Misuse of command
 - `3` - Template not found
-
-_Note: Exit codes `4` (validation failed), `5` (filesystem error), and `130` (interrupted) are defined constants reserved for granular error reporting._
-
-Use exit codes in scripts:
-
-```bash
-if ! bp init go-cli --yes; then
-    echo "Failed to initialize project"
-    exit 1
-fi
-```
+- `4` - Validation failed
+- `5` - Filesystem error
+- `130` - Interrupted
 
 ---
 
