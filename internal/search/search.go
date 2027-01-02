@@ -26,7 +26,7 @@ type Options struct {
 	Limit  int
 	Sort   string
 	Owners []string
-	Type   string
+	Type   template.Type
 	Tags   []string
 }
 
@@ -103,10 +103,10 @@ func buildQuery(opts Options) string {
 
 	parts = append(parts, "topic:"+topicTemplate)
 
-	switch strings.ToLower(opts.Type) {
-	case string(template.TypeProject):
+	switch opts.Type {
+	case template.TypeProject:
 		parts = append(parts, "topic:"+topicProject)
-	case string(template.TypeAddon):
+	case template.TypeAddon:
 		parts = append(parts, "topic:"+topicAddon)
 	}
 

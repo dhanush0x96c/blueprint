@@ -10,15 +10,15 @@ import (
 	"github.com/dhanush0x96c/blueprint/internal/template"
 )
 
-// validateTemplateTypeArg checks if the given argument is a valid template type filter.
-func validateTemplateTypeArg(arg string) (template.Type, error) {
-	switch strings.ToLower(arg) {
-	case "projects":
-		return template.TypeProject, nil
-	case "addons":
-		return template.TypeAddon, nil
+// parseTemplateType normalizes a template type filter value, accepting both singular and plural forms.
+func parseTemplateType(arg string) (template.Type, bool) {
+	switch strings.ToLower(strings.TrimSpace(arg)) {
+	case "project", "projects":
+		return template.TypeProject, true
+	case "addon", "addons":
+		return template.TypeAddon, true
 	default:
-		return "", &invalidTemplateTypeError{Type: arg}
+		return "", false
 	}
 }
 

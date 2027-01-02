@@ -6,6 +6,7 @@ import (
 
 	"github.com/dhanush0x96c/blueprint/internal/app"
 	"github.com/dhanush0x96c/blueprint/internal/search"
+	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/dhanush0x96c/blueprint/internal/ui"
 	"github.com/spf13/cobra"
 )
@@ -106,13 +107,15 @@ func runSearch(cmd *cobra.Command, appCtx *app.Context, args []string, opts sear
 		}
 	}
 
-	opts.templateType = strings.ToLower(strings.TrimSpace(opts.templateType))
-	switch opts.templateType {
-	case "", "project", "addon":
-	default:
-		return &invalidArgumentError{
-			Message: fmt.Sprintf("invalid --type value %q (valid: project, addon)", opts.templateType),
+	var filterType template.Type
+	if opts.templateType = strings.TrimSpace(opts.templateType); opts.templateType != "" {
+		t, ok := parseTemplateType(opts.templateType)
+		if !ok {
+			return &invalidArgumentError{
+				Message: fmt.Sprintf("invalid --type value %q (valid: project, addon)", opts.templateType),
+			}
 		}
+		filterType = t
 	}
 
 	var token string
@@ -128,7 +131,7 @@ func runSearch(cmd *cobra.Command, appCtx *app.Context, args []string, opts sear
 		Limit:  opts.limit,
 		Sort:   opts.sortBy,
 		Owners: opts.owners,
-		Type:   opts.templateType,
+		Type:   filterType,
 		Tags:   opts.tags,
 	})
 	if err != nil {

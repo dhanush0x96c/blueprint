@@ -5,9 +5,38 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/dhanush0x96c/blueprint/internal/template"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func TestParseTemplateType(t *testing.T) {
+	tests := []struct {
+		name   string
+		input  string
+		want   template.Type
+		wantOK bool
+	}{
+		{name: "singular project", input: "project", want: template.TypeProject, wantOK: true},
+		{name: "plural projects", input: "projects", want: template.TypeProject, wantOK: true},
+		{name: "uppercase project", input: "PROJECT", want: template.TypeProject, wantOK: true},
+		{name: "whitespace around projects", input: "  projects  ", want: template.TypeProject, wantOK: true},
+		{name: "singular addon", input: "addon", want: template.TypeAddon, wantOK: true},
+		{name: "plural addons", input: "addons", want: template.TypeAddon, wantOK: true},
+		{name: "mixed case addon", input: "AdDoN", want: template.TypeAddon, wantOK: true},
+		{name: "whitespace around addon", input: " addon ", want: template.TypeAddon, wantOK: true},
+		{name: "empty string", input: "", want: "", wantOK: false},
+		{name: "unknown type", input: "unknown", want: "", wantOK: false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, ok := parseTemplateType(tt.input)
+			assert.Equal(t, tt.wantOK, ok)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
 
 func TestValidateEmptyOrNewDir(t *testing.T) {
 	t.Run("non-existent directory", func(t *testing.T) {

@@ -174,8 +174,18 @@ func TestNewListCmd_TypeFilter(t *testing.T) {
 			notContainsType: "project",
 		},
 		{
+			name:            "project singular omits project type column",
+			arg:             "project",
+			notContainsType: "project",
+		},
+		{
 			name:            "addons omits addon type column",
 			arg:             "addons",
+			notContainsType: "addon",
+		},
+		{
+			name:            "addon singular omits addon type column",
+			arg:             "addon",
 			notContainsType: "addon",
 		},
 	}
@@ -249,8 +259,18 @@ func TestNewListCmd_FilterTable(t *testing.T) {
 			expected: []string{"my-cli", "go-api"},
 		},
 		{
+			name:     "type project singular",
+			args:     []string{"project", "--quiet"},
+			expected: []string{"my-cli", "go-api"},
+		},
+		{
 			name:     "type addons",
 			args:     []string{"addons", "--quiet"},
+			expected: []string{"custom-auth", "logger", "docker", "readme"},
+		},
+		{
+			name:     "type addon singular",
+			args:     []string{"addon", "--quiet"},
 			expected: []string{"custom-auth", "logger", "docker", "readme"},
 		},
 

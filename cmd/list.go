@@ -59,9 +59,9 @@ func runList(cmd *cobra.Command, appCtx *app.Context, args []string, opts listOp
 	var filterType template.Type
 	showType := len(args) == 0
 	if !showType {
-		t, err := validateTemplateTypeArg(args[0])
-		if err != nil {
-			return err
+		t, ok := parseTemplateType(args[0])
+		if !ok {
+			return &invalidTemplateTypeError{Type: args[0]}
 		}
 		filterType = t
 	}
