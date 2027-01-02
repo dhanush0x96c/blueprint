@@ -7,18 +7,10 @@ import (
 	"github.com/dhanush0x96c/blueprint/internal/template"
 )
 
-// invalidTemplateTypeError is returned when an invalid template type is provided.
-type invalidTemplateTypeError struct {
-	Type string
-}
-
-func (e *invalidTemplateTypeError) Error() string {
-	return fmt.Sprintf("invalid template type: %s", e.Type)
-}
-
 // invalidArgumentError is returned when a CLI flag or argument value is invalid.
 type invalidArgumentError struct {
 	Message string
+	Hint    string
 }
 
 func (e *invalidArgumentError) Error() string {
@@ -44,7 +36,6 @@ type classifiedError struct {
 
 func classifyError(err error) classifiedError {
 	var templateNotFoundErr *template.NotFoundError
-	var invalidTemplateTypeErr *invalidTemplateTypeError
 	var invalidArgErr *invalidArgumentError
 
 	switch {
@@ -54,16 +45,11 @@ func classifyError(err error) classifiedError {
 			msg:  fmt.Sprintf("Template not found: %s", templateNotFoundErr.Ref),
 			hint: "Run `bp list` to see available templates.",
 		}
-	case errors.As(err, &invalidTemplateTypeErr):
-		return classifiedError{
-			code: ExitInvalidArguments,
-			msg:  fmt.Sprintf("Invalid template type: %s", invalidTemplateTypeErr.Type),
-			hint: "Valid types are: projects, addons",
-		}
 	case errors.As(err, &invalidArgErr):
 		return classifiedError{
 			code: ExitInvalidArguments,
 			msg:  invalidArgErr.Message,
+			hint: invalidArgErr.Hint,
 		}
 	default:
 		return classifiedError{

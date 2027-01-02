@@ -34,11 +34,11 @@ func TestClassifyError(t *testing.T) {
 			},
 		},
 		{
-			name: "invalid template type",
-			err:  &invalidTemplateTypeError{Type: "bogus"},
+			name: "invalid argument with hint",
+			err:  &invalidArgumentError{Message: "invalid template type: bogus", Hint: "Valid types are: projects, addons"},
 			want: classifiedError{
 				code: ExitInvalidArguments,
-				msg:  "Invalid template type: bogus",
+				msg:  "invalid template type: bogus",
 				hint: "Valid types are: projects, addons",
 			},
 		},

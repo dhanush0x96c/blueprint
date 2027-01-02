@@ -1,6 +1,8 @@
 package cmd
 
 import (
+	"fmt"
+
 	"github.com/dhanush0x96c/blueprint/internal/app"
 	"github.com/dhanush0x96c/blueprint/internal/catalog"
 	"github.com/dhanush0x96c/blueprint/internal/template"
@@ -61,7 +63,10 @@ func runList(cmd *cobra.Command, appCtx *app.Context, args []string, opts listOp
 	if !showType {
 		t, ok := parseTemplateType(args[0])
 		if !ok {
-			return &invalidTemplateTypeError{Type: args[0]}
+			return &invalidArgumentError{
+				Message: fmt.Sprintf("invalid template type: %s", args[0]),
+				Hint:    "Valid types are: projects, addons",
+			}
 		}
 		filterType = t
 	}
